@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react'
+import { registry } from './data/index.ts'
+import type { CondValues } from './engine/calc.ts'
+import type { AgentConfig } from './engine/defs.ts'
+import type { Build, Enemy, RotationRow } from './engine/types.ts'
+
+export interface AppState {
+  version: 1
+  team: [AgentConfig, AgentConfig | null, AgentConfig | null]
+  builds: Build[]
+  rotation: RotationRow[]
+  condValues: CondValues
+  enemy: Enemy
+}
+
+let counter = 0
+export const newId = (p = 'id') => `${p}-${Date.now().toString(36)}-${(counter++).toString(36)}`
+
+const levels = { basic: 12, dodge: 12, assist: 12, special: 12, chain: 12 }
+
+export function agentConfig(agentId: string, over: Partial<AgentConfig> = {}): AgentConfig {
+  const a = registry.agents[agentId]
+  const extra = Object.fromEntries((a?.inputs ?? []).map((i) => [i.key, i.default]))
+  return {
+    agentId,
+    mindscape: 0,
+    coreLevel: 7,
+    skillLevels: { ...levels },
+    wengineId: a?.signatureWengine ?? 'other',
+    refinement: 1,
+    disc4: null,
+    disc2: null,
+    extra,
+    ...over,
+  }
+}
+
+export function defaultRotation(agentId: string): RotationRow[] {
+  return (registry.agents[agentId]?.defaultRotation ?? []).map((r) => ({ ...r, id: newId('row') }))
+}
+
+export const emptyBuild = (name: string): Build => ({
+  id: newId('build'),
+  name,
+  stats: { hp: 0, atk: 0, critRate: 0, critDmg: 0, sheerForce: 0, attrDmg: 0, penRatio: 0 },
+})
+
+// Starts with the team and builds from the Discord question.
+export function defaultState(): AppState {
+  return {
+    version: 1,
+    team: [
+      agentConfig('yidhari', {
+        mindscape: 1,
+        wengineId: 'grill-o-wisp',
+        refinement: 5,
+        disc4: 'yunkui-tales',
+      }),
+      agentConfig('lycaon', { mindscape: 4, wengineId: 'other', disc4: 'shockstar-disco' }),
+      agentConfig('lucia', { wengineId: 'dreamlit-hearth', disc4: 'moonlight-lullaby' }),
+    ],
+    builds: [
+      { id: newId('build'), name: 'Build 1', stats: { hp: 20809, atk: 1887, critRate: 60.2, critDmg: 176.4, sheerForce: 2646, attrDmg: 0, penRatio: 0 } },
+      { id: newId('build'), name: 'Build 2', stats: { hp: 20044, atk: 1887, critRate: 62.6, critDmg: 181.2, sheerForce: 2570, attrDmg: 0, penRatio: 0 } },
+      { id: newId('build'), name: 'Build 3', stats: { hp: 20156, atk: 1837, critRate: 57.8, critDmg: 195.6, sheerForce: 2566, attrDmg: 0, penRatio: 0 } },
+    ],
+    rotation: defaultRotation('yidhari'),
+    condValues: {},
+    enemy: { res: 0, def: 953, stunBase: 150 },
+  }
+}
+
+const KEY = 'zzz-calc:v1'
+
+function load(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return defaultState()
+    const s = JSON.parse(raw) as AppState
+    if (s.version !== 1 || !registry.agents[s.team?.[0]?.agentId]) return defaultState()
+    return s
+  } catch {
+    return defaultState()
+  }
+}
+
+export function usePersistentState() {
+  const [state, setState] = useState<AppState>(load)
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  }, [state])
+  return [state, setState] as const
+}
