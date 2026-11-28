@@ -52,7 +52,7 @@ export function defaultState(): AppState {
     team: [
       agentConfig('yidhari', {
         mindscape: 1,
-        wengineId: 'grill-o-wisp',
+        wengineId: 'grill-owisp',
         refinement: 5,
         disc4: 'yunkui-tales',
       }),
@@ -78,6 +78,14 @@ function load(): AppState {
     if (!raw) return defaultState()
     const s = JSON.parse(raw) as AppState
     if (s.version !== 1 || !registry.agents[s.team?.[0]?.agentId]) return defaultState()
+    // Drop agents / W-Engines that no longer exist (renamed in a data update).
+    const RENAMED: Record<string, string> = { 'grill-o-wisp': 'grill-owisp' }
+    s.team = s.team.map((c) => {
+      if (!c || !registry.agents[c.agentId]) return c && null
+      const w = c.wengineId ? (RENAMED[c.wengineId] ?? c.wengineId) : null
+      return { ...c, wengineId: w && registry.wengines[w] ? w : 'other' }
+    }) as AppState['team']
+    if (!s.team[0]) return defaultState()
     return s
   } catch {
     return defaultState()

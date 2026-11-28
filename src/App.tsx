@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { mainAgents, registry } from './data/index.ts'
+import { allAgents, allEngines, mainAgents, registry } from './data/index.ts'
 import {
+  buffEffects,
   collectBuffs,
   conditionValue,
   multiplierAt,
@@ -83,7 +84,7 @@ export default function App() {
 
         <aside className="col side">
           <ResultsPanel ranked={ranked} robust={robust} isRupture={!!main.sheer} />
-          <BuffList col={col} values={state.condValues} />
+          <BuffList col={col} values={state.condValues} element={main.element} rupture={!!main.sheer} />
         </aside>
       </div>
 
@@ -96,6 +97,13 @@ export default function App() {
 }
 
 type Updater = (fn: (s: AppState) => AppState) => void
+
+/** Group items by a key, putting `first` (if given) at the top. */
+function groupBy<T>(items: T[], key: (x: T) => string, first?: string): [string, T[]][] {
+  const m = new Map<string, T[]>()
+  for (const x of items) m.set(key(x), [...(m.get(key(x)) ?? []), x])
+  return [...m.entries()].sort(([a], [b]) => (a === first ? -1 : b === first ? 1 : a.localeCompare(b)))
+}
 
 /* ---------------- Team ---------------- */
 
@@ -140,15 +148,15 @@ function AgentCard({
   onChange: (c: AgentConfig | null) => void
 }) {
   const isMain = slot === 0
-  const options = (isMain ? mainAgents : Object.values(registry.agents)).filter(
-    (a) => !taken.includes(a.id) || a.id === cfg?.agentId,
-  )
+  const options = (isMain ? mainAgents : allAgents).filter((a) => !taken.includes(a.id) || a.id === cfg?.agentId)
   const agent = cfg ? registry.agents[cfg.agentId] : null
   const set = (patch: Partial<AgentConfig>) => cfg && onChange({ ...cfg, ...patch })
-  const engines = Object.values(registry.wengines).filter(
-    (w) => !isMain || w.id === 'other' || w.specialty === agent?.specialty,
-  )
+  // Main DPS: W-Engines of their specialty first; teammates: everything, grouped.
+  const engines = allEngines.filter((w) => w.id !== 'other')
+  const engineGroups = groupBy(engines, (w) => w.specialty, agent?.specialty)
+  const agentGroups = groupBy(options, (a) => a.specialty)
   const discs = Object.values(registry.discs)
+  const engine = cfg?.wengineId ? registry.wengines[cfg.wengineId] : undefined
 
   return (
     <div className={`agent ${isMain ? 'main' : ''}`}>
@@ -166,12 +174,17 @@ function AgentCard({
         onChange={(e) => onChange(e.target.value ? agentConfig(e.target.value) : null)}
       >
         {!isMain && <option value="">— none —</option>}
-        {options.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.name}
-          </option>
+        {agentGroups.map(([group, list]) => (
+          <optgroup key={group} label={group}>
+            {list.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
+      {isMain && agent?.mainNote && <p className="warn small">{agent.mainNote}</p>}
       {cfg && agent && (
         <div className="fields">
           <label>
@@ -214,13 +227,24 @@ function AgentCard({
           <label className="wide">
             W-Engine
             <select value={cfg.wengineId ?? 'other'} onChange={(e) => set({ wengineId: e.target.value })}>
-              {engines.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                  {agent.signatureWengine === w.id ? ' (signature)' : ''}
-                </option>
+              <option value="other">— none / no buffs —</option>
+              {engineGroups.map(([group, list]) => (
+                <optgroup key={group} label={group}>
+                  {list.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.rarity}){agent.signatureWengine === w.id ? ' · signature' : ''}
+                      {w.coded === false ? ' · passive not counted' : ''}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
+            {engine && engine.id !== 'other' && (
+              <details className="passive">
+                <summary>{engine.coded === false ? 'Passive (not counted)' : 'Passive'}</summary>
+                {engine.passive}
+              </details>
+            )}
           </label>
           {cfg.wengineId && cfg.wengineId !== 'other' && (
             <label>
@@ -668,7 +692,17 @@ function ResultsPanel({
   )
 }
 
-function BuffList({ col, values }: { col: Collected; values: CondValues }) {
+function BuffList({
+  col,
+  values,
+  element,
+  rupture,
+}: {
+  col: Collected
+  values: CondValues
+  element: string
+  rupture: boolean
+}) {
   return (
     <section className="panel">
       <h2>Buffs counted</h2>
@@ -676,12 +710,19 @@ function BuffList({ col, values }: { col: Collected; values: CondValues }) {
         {col.buffs.map((b) => {
           const cond = col.conditions.find((c) => c.id === b.condition)
           const v = conditionValue(cond, values)
-          const off = !!cond && v === 0
+          const wrongElement =
+            (b.onlyElement && b.onlyElement !== element) || (b.exceptElement && b.exceptElement === element)
+          const fx = buffEffects(b, col.conditions, { ...values, ...(cond ? { [cond.id]: cond.kind === 'uptime' ? 1 : (cond.max ?? 1) } : {}) })
+          const sheerOnly = !rupture && fx.length > 0 && fx.every((e) => e.stat === 'sheerFlat' || e.stat === 'sheerDmg')
+          const off = (!!cond && v === 0) || wrongElement || sheerOnly
           return (
             <li key={b.id} className={off ? 'off' : ''}>
               <span className="buff-name">{b.name}</span>
               <span className="buff-src">
+                {wrongElement ? `does not apply (${b.onlyElement ? `${b.onlyElement} only` : `not ${element}`}) · ` : ''}
+                {sheerOnly ? 'does not apply (Rupture agents only) · ' : ''}
                 {b.from} · {b.source}
+                {b.onlyStunned ? ' · only vs Stunned' : ''}
                 {b.skillTypes?.length ? ` · only ${b.skillTypes.join('/')}` : ''}
                 {cond ? ` · ${cond.kind === 'uptime' ? `${Math.round(v * 100)}% up` : `${v} stacks`}` : ''}
               </span>

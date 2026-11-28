@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Dev-only relay used when updating game data. A data page navigates here with
+     #<url-encoded JSON array of { kind, slug, data }>; items are saved through /__import. -->
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>zzz-calc import relay</title>
+  </head>
+  <body style="font: 14px system-ui; background: #111; color: #ddd">
+    <p id="s">Waiting for data…</p>
+    <script>
+      ;(async () => {
+        const s = document.getElementById('s')
+        const hash = location.hash.slice(1)
+        if (!hash) return
+        const items = JSON.parse(decodeURIComponent(hash))
+        let ok = 0
+        const failed = []
+        for (const it of items) {
+          const r = await fetch('/__import', { method: 'POST', body: JSON.stringify(it) })
+          if (r.ok) ok++
+          else failed.push(it.slug)
+        }
+        s.textContent = `Saved ${ok} of ${items.length}. Failed: ${failed.join(', ') || 'none'}`
+        s.dataset.done = '1'
+        history.replaceState(null, '', location.pathname)
+      })()
+    </script>
+  </body>
+</html>

@@ -23,7 +23,7 @@ const cfg = (agentId: string, over: Partial<AgentConfig> = {}): AgentConfig => (
 
 // The exact team from the Discord question.
 const team = [
-  cfg('yidhari', { mindscape: 1, wengineId: 'grill-o-wisp', refinement: 5, disc4: 'yunkui-tales' }),
+  cfg('yidhari', { mindscape: 1, wengineId: 'grill-owisp', refinement: 5, disc4: 'yunkui-tales' }),
   cfg('lycaon', { mindscape: 4, wengineId: 'other', disc4: 'shockstar-disco' }),
   cfg('lucia', {
     wengineId: 'dreamlit-hearth',
@@ -70,7 +70,7 @@ test('one hit matches the hand formula', () => {
   const hp = s.hp * 1.2
   const sheer = s.sheerForce + 0.1 * (hp - s.hp) + 900
   const mult = (1007.6 + 91.6 * 11) / 100
-  const dmg = 1 + (100 + 10 + 25 + 18) / 100 // core 100, nursery 10, dreamlit 25, moonlight 18
+  const dmg = 1 + (100 + 20 + 25 + 18) / 100 // core 100, nursery 20 (core F), dreamlit 25, moonlight 18
   const sheerZone = 1.1 // Yunkui 3 stacks
   const cr = Math.min(1, (60.2 + 36) / 100)
   const crit = 1 + cr * ((176.4 + 60) / 100)
@@ -86,4 +86,43 @@ test('build 3 wins for this team (default rotation and uptimes)', () => {
   const ranked = rankBuilds(agent, team[0], builds, rot, col, {}, { res: 0, def: 953, stunBase: 150 })
   console.log(ranked.map((r) => `${r.build.name}: ${Math.round(r.total)}`).join(' | '))
   assert.equal(ranked[0].build.id, 'b3')
+})
+
+test('every agent works as main DPS and as a teammate', () => {
+  const agents = Object.values(registry.agents).filter((a) => a.skills.length)
+  const enemy = { res: 0, def: 953, stunBase: 150 }
+  const build: Build = { id: 'x', name: 'x', stats: { hp: 15000, atk: 3000, critRate: 60, critDmg: 150, sheerForce: 2500, attrDmg: 30, penRatio: 0 } }
+  for (const [i, a] of agents.entries()) {
+    for (const ms of [0, 6]) {
+      const mates = [agents[(i + 7) % agents.length], agents[(i + 23) % agents.length]].filter((m) => m.id !== a.id)
+      const t = [a, ...mates].map((x, j) =>
+        cfg(x.id, { mindscape: ms, wengineId: Object.keys(registry.wengines)[(i * 3 + j) % 100], refinement: 5, disc4: 'yunkui-tales' }),
+      )
+      const col = collectBuffs(t, registry)
+      const rot = (a.defaultRotation ?? []).map((r, k) => ({ ...r, id: String(k) }))
+      assert.ok(rot.length > 0, `${a.id} has no default rotation`)
+      const r = calcBuild(a, t[0], build, rot, col, {}, enemy)
+      assert.ok(Number.isFinite(r.total) && r.total > 0, `${a.id} M${ms}: total ${r.total}`)
+    }
+  }
+})
+
+test('every W-Engine passive runs on every refinement', () => {
+  const self = registry.agents.yidhari
+  for (const w of Object.values(registry.wengines)) {
+    for (const r of [1, 5]) {
+      const b = w.buffs(r, { self, selfConfig: cfg('yidhari'), isMain: true, main: self, team: [self] })
+      for (const buff of b.buffs) {
+        const fx = typeof buff.effects === 'function' ? buff.effects(1) : buff.effects
+        for (const e of fx) assert.ok(Number.isFinite(e.value), `${w.id} R${r} ${buff.name}`)
+      }
+    }
+  }
+})
+
+test('Severian gains ATK from CRIT Rate', () => {
+  const t = [cfg('severian'), cfg('lucia'), cfg('lycaon')]
+  const col = collectBuffs(t, registry)
+  const tot = totalsFor(col, {}, null, 'Wind')
+  assert.equal(tot.atkPerCritRate, 8.5)
 })

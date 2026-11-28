@@ -42,7 +42,7 @@ const list: WEngineDef[] = [
     },
   },
   {
-    id: 'grill-o-wisp',
+    id: 'grill-owisp',
     name: "Grill O'Wisp",
     rarity: 'A',
     specialty: 'Rupture',
@@ -207,4 +207,4 @@ const list: WEngineDef[] = [
   },
 ]
 
-export const wengines: Record<string, WEngineDef> = Object.fromEntries(list.map((w) => [w.id, w]))
+export const handWrittenWengines: Record<string, WEngineDef> = Object.fromEntries(list.map((w) => [w.id, w]))

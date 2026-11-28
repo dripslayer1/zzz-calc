@@ -561,3 +561,18 @@ td.center {
   color: var(--muted);
   font-size: 12px;
 }
+
+.warn.small {
+  margin: -4px 0 10px;
+  font-size: 12px;
+}
+
+details.passive {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+details.passive summary {
+  cursor: pointer;
+}

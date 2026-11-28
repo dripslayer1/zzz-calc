@@ -88,7 +88,8 @@ export function buffEffects(buff: Buff, conds: Condition[], values: CondValues):
   return buff.effects.map((e) => ({ stat: e.stat, value: e.value * v }))
 }
 
-function applies(buff: Buff, type: SkillType | null, element: string): boolean {
+function applies(buff: Buff, type: SkillType | null, element: string, stunned: boolean): boolean {
+  if (buff.onlyStunned && !stunned) return false
   if (buff.skillTypes?.length) {
     if (!type || !buff.skillTypes.includes(type)) return false
   }
@@ -114,6 +115,7 @@ const emptyTotals = (): StatTotals => ({
   penRatio: 0,
   vuln: 0,
   stunMult: 0,
+  atkPerCritRate: 0,
 })
 
 /** Sum of buff effects that land on a hit of `type` (null = only buffs with no skill filter). */
@@ -122,10 +124,11 @@ export function totalsFor(
   values: CondValues,
   type: SkillType | null,
   element: string,
+  stunned = false,
 ): StatTotals {
   const t = emptyTotals()
   for (const b of col.buffs) {
-    if (!applies(b, type, element)) continue
+    if (!applies(b, type, element, stunned)) continue
     for (const e of buffEffects(b, col.conditions, values)) t[e.stat] += e.value
   }
   return t
@@ -144,7 +147,9 @@ export interface CombatStats {
 export function combatStats(agent: AgentDef, build: Build, t: StatTotals): CombatStats {
   const s = build.stats
   const hp = s.hp * (1 + t.hpPct / 100) + t.hpFlat
-  const atk = s.atk * (1 + t.atkPct / 100) + t.atkFlat
+  const critRate = s.critRate + t.critRate
+  const atk =
+    s.atk * (1 + t.atkPct / 100) + t.atkFlat + t.atkPerCritRate * Math.min(Math.max(critRate, 0), 100)
   const sheerForce = agent.sheer
     ? s.sheerForce +
       agent.sheer.fromAtk * (atk - s.atk) +
@@ -155,7 +160,7 @@ export function combatStats(agent: AgentDef, build: Build, t: StatTotals): Comba
     hp,
     atk,
     sheerForce,
-    critRate: s.critRate + t.critRate,
+    critRate,
     critDmg: s.critDmg + t.critDmg,
     dmg: s.attrDmg + t.dmg,
     sheerDmg: t.sheerDmg,
@@ -198,16 +203,17 @@ export function calcBuild(
 ): BuildResult {
   const hits: HitResult[] = []
   const cache = new Map<string, StatTotals>()
-  const totalsOf = (type: SkillType) => {
-    if (!cache.has(type)) cache.set(type, totalsFor(col, values, type, agent.element))
-    return cache.get(type)!
+  const totalsOf = (type: SkillType, stunned: boolean) => {
+    const key = `${type}:${stunned}`
+    if (!cache.has(key)) cache.set(key, totalsFor(col, values, type, agent.element, stunned))
+    return cache.get(key)!
   }
 
   for (const row of rotation) {
     if (row.count <= 0) continue
     const m = multiplierAt(agent, cfg, row.skillId, row.multName)
     if (!m) continue
-    const t = totalsOf(m.type)
+    const t = totalsOf(m.type, row.stunned)
     const cs = combatStats(agent, build, t)
     const scaling = agent.sheer ? cs.sheerForce : cs.atk
     const base = (m.value / 100) * scaling

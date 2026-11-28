@@ -2,8 +2,8 @@
 // describe buffs with these types; the engine never knows about a specific
 // character.
 
-export type Element = 'Ice' | 'Fire' | 'Electric' | 'Ether' | 'Physical'
-export type Specialty = 'Attack' | 'Stun' | 'Anomaly' | 'Support' | 'Defense' | 'Rupture'
+export type Element = 'Ice' | 'Fire' | 'Electric' | 'Ether' | 'Physical' | 'Wind' | 'Lumiflux' | (string & {})
+export type Specialty = 'Attack' | 'Stun' | 'Anomaly' | 'Support' | 'Defense' | 'Rupture' | 'Armorer'
 
 /** What kind of attack a hit is. Buffs like "Basic Attack DMG +20%" filter on this. */
 export type SkillType =
@@ -41,6 +41,8 @@ export type StatKey =
   | 'penRatio'
   | 'vuln'
   | 'stunMult'
+  /** ATK gained per 1% CRIT Rate (in combat, up to 100%). */
+  | 'atkPerCritRate'
 
 export interface Effect {
   stat: StatKey
@@ -71,6 +73,8 @@ export interface Buff {
   onlyElement?: Element
   /** Hits of this element do NOT get it. */
   exceptElement?: Element
+  /** Only hits on a Stunned enemy get it. */
+  onlyStunned?: boolean
   /** Condition id; its value scales the buff (uptime share or stack count). */
   condition?: string
   /**

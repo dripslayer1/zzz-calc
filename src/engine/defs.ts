@@ -57,6 +57,8 @@ export interface AgentDef {
   /** Buffs from the kit (core passive, additional ability, skills, mindscapes). */
   kit: (ctx: TeamContext) => BuffBundle
   defaultRotation?: Omit<RotationRow, 'id'>[]
+  /** Shown when this agent is picked as main DPS (e.g. damage types not modelled). */
+  mainNote?: string
   signatureWengine?: string
   source: string
 }
@@ -69,6 +71,8 @@ export interface WEngineDef {
   baseAtk: number
   advancedStat: string
   passive: string
+  /** False when the passive is not modelled (no direct-damage effect, or not coded yet). */
+  coded?: boolean
   buffs: (refinement: number, ctx: TeamContext) => BuffBundle
 }
 
