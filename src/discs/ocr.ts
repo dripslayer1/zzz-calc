@@ -114,3 +114,15 @@ export async function readFrame(
   const { data } = await worker.recognize(canvas)
   return { text: data.text, preview: canvas.toDataURL('image/png') }
 }
+
+/**
+ * Second, zoomed read of just the disc name at the top of the panel, used when
+ * the "[N]" slot number was not read the first time.
+ */
+export async function readTitle(src: CanvasImageSource, width: number, height: number, region: Region): Promise<string> {
+  const top: Region = { x: region.x, y: region.y, w: region.w * 0.66, h: region.h * 0.2 }
+  const canvas = prepare(src, width, height, top)
+  const worker = await getWorker()
+  const { data } = await worker.recognize(canvas)
+  return data.text
+}

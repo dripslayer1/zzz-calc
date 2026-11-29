@@ -56,7 +56,7 @@ Anomaly Proficiency +1 12`)
   assert.equal(r.disc.slot, 6)
   assert.equal(r.disc.rarity, 'A')
   assert.equal(r.disc.main.stat, 'energyRegenPct')
-  assert.ok(r.warnings.some((w) => w.includes('guessed slot 6')))
+  assert.ok(!r.warnings.some((w) => w.includes('Slot')), r.warnings.join('; '))
 })
 
 test('element DMG main stat and PEN Ratio', () => {
@@ -98,4 +98,29 @@ DEF +3 19.2%`)
     { stat: 'defPct', value: 19.2, rolls: 4 },
   ])
   assert.deepEqual(r.warnings, [])
+})
+
+// Exact OCR text from a real recording (2026-11-29) with long names that wrap onto two lines,
+// and "[N]" sometimes missing. Checked by eye against the video frames.
+const REAL_WRAPPED: [string, string, number][] = [
+  ["Feathered Fate -3\nf/\nn@\n© Lv.15/15\nMain Stat\nHP 2,200\nSub-Stats\nATK 19\nAnomaly Proficiency +2 27\nATK +2 9%\nDEF 4.8%\n", "Feathered Fate", 1],
+  ["Feathered Fate Fy\n— 4 ‘\nS fs\nSy\n© Lv.15/15\nMain Stat\nFire DMG Bonus 30%\nSub-Stats\nDEF 15\nCRIT Rate +1 4.8%\nAnomaly Proficiency +3 36\nHP 112\n", "Feathered Fate", 5],
+  ["Wuthering Salon > |\nE) ’ (=\n=)\n© Lv.15/15\nMain Stat\nDEF 184\nSub-Stats\nCRIT DMG 4.8%\nAnomaly Proficiency +1 18\nATK #1 6%\nCRIT Rate +2 71.2%\n", "Wuthering Salon", 3],
+  ["Notes From the 3\nChained [3] 2\nIc y\\ -\n3 ®\n© Lv.15/15\nMain Stat\nDEF 184\nSub-Stats\nAnomaly Proficiency +2 27\nHP 112\nATK +2 9%\nPEN 9\n", "Notes From the Chained", 3],
+  ["White Water +f\nBallad [1] £3\n®0 Mt\n© Lv.15/15 |\nMain Stat\nHP 2,200\nSub-Stats\nCRIT Rate +2 7.2%\nATK +1 6%\nATK 19\nCRIT DMG +1 9.6%\n", "White Water Ballad", 1],
+  ["Bunny in y\nWonderland [1] 5\ney f.\n1 ED\n© Lv.15/15\nMain Stat\nHP 2,200\nSub-Stats\nCRIT DMG +2 14.4%\nDEF +1 9.6%\nCRIT Rate 2.4%\nHP +1 6%\n", "Bunny in Wonderland", 1],
+  ["Moonlight RN :\nLullaby [2] EC SF\nNZ J:\nBE\n© Lv.15/15\nMain Stat\nATK 316\nSub-Stats\nCRIT Rate +3 9.6%\nDEF 4.8%\nHP 112\nATK +1 6%\n", "Moonlight Lullaby", 2],
+]
+
+test('real recording: wrapped set names and slots read without warnings', () => {
+  for (const [text, set, slot] of REAL_WRAPPED) {
+    const r = parseDiscText(text)
+    assert.equal(r.disc.set, set, text)
+    assert.equal(r.disc.slot, slot, text)
+    assert.deepEqual(r.warnings, [], `${set}: ${r.warnings.join('; ')}`)
+  }
+  // "ATK #1 6%" (+1 read as #1) and "71.2%" for 7.2% in the Wuthering Salon [3] text.
+  const ws = parseDiscText(REAL_WRAPPED[2][0]).disc.subs
+  assert.deepEqual(ws[2], { stat: 'atkPct', value: 6, rolls: 2 })
+  assert.deepEqual(ws[3], { stat: 'critRate', value: 7.2, rolls: 3 })
 })

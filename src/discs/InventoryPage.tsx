@@ -11,8 +11,8 @@ import {
   type DiscStat,
   type StatLine,
 } from './model.ts'
-import { FULL, WHOLE, effectiveRegion, isAuto, loadImage, readText, type Region } from './ocr.ts'
-import { parseDiscText } from './parse.ts'
+import { FULL, WHOLE, effectiveRegion, isAuto, loadImage, type Region } from './ocr.ts'
+import { readDisc } from './read.ts'
 import { frameImage, openVideo, scanVideo, type VideoProgress } from './video.ts'
 import { useDiscs, useScanRegion } from './store.ts'
 import './inventory.css'
@@ -79,8 +79,12 @@ export default function InventoryPage() {
       update(id, { status: 'reading' })
       try {
         const img = await loadImage(file)
-        const { text, preview } = await readText(img, latest.current.region)
-        const { disc, warnings } = parseDiscText(text)
+        const { text, preview, disc, warnings } = await readDisc(
+          img,
+          img.naturalWidth,
+          img.naturalHeight,
+          effectiveRegion(latest.current.region, img.naturalWidth, img.naturalHeight),
+        )
         const dup = latest.current.discs.some((d) => sameDisc(d, disc))
         update(id, {
           status: 'done',

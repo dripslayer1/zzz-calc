@@ -18,6 +18,8 @@ import {
 export interface ParseResult {
   disc: Omit<Disc, 'id'>
   warnings: string[]
+  /** Where the slot number came from: the "[N]" after the name, the main stat, or not found. */
+  slotFrom: 'name' | 'main' | 'none'
 }
 
 /** Stat names as the game writes them (longest first so "CRIT DMG" wins over "DMG"). */
@@ -64,32 +66,67 @@ function levenshtein(a: string, b: string) {
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z&]/g, '')
 
+export interface SetHit {
+  set: string
+  score: number
+  /** Lines the name was found on (long names wrap onto a second line in game). */
+  lines: number[]
+}
+
 /** Best-matching disc set name in the text, with a 0..1 confidence. */
-export function findSet(lines: string[]): { set: string; score: number; line: number } | null {
-  let best: { set: string; score: number; line: number } | null = null
-  lines.forEach((raw, i) => {
+export function findSet(lines: string[]): SetHit | null {
+  let best: SetHit | null = null
+  const tryText = (raw: string, at: number[]) => {
     const line = norm(raw.replace(/\[.*?\]/g, ''))
     if (line.length < 4) return
     for (const set of DISC_SETS) {
       const target = norm(set)
-      // Compare against the part of the line with the same length (sets often share a line with "[1]").
+      // Compare against the part of the line with the same length (names share a line with "[1]" and art noise).
       let score = 0
       if (line.includes(target)) score = 1
       else {
-        for (let start = 0; start + Math.min(target.length, line.length) <= line.length; start++) {
-          const part = line.slice(start, start + target.length)
-          score = Math.max(score, 1 - levenshtein(part, target) / target.length)
+        // Windows a little shorter / longer than the name, so stray letters from the disc
+        // art inside the name ("Moonlight RN Lullaby") only cost what they add.
+        for (let len = target.length - 2; len <= target.length + 3; len++) {
+          for (let start = 0; start + Math.min(len, line.length) <= line.length; start++) {
+            const part = line.slice(start, start + len)
+            score = Math.max(score, 1 - levenshtein(part, target) / target.length)
+          }
         }
       }
-      if (!best || score > best.score) best = { set, score, line: i }
+      // Prefer the single line on a tie.
+      if (!best || score > best.score + 1e-9) best = { set, score, lines: at }
     }
-  })
+  }
+  // Only the top of the panel holds the name; stop at the level / stat headers.
+  const top = lines.findIndex((l) => /lv\.?\s*\d|main\s*stat/i.test(l))
+  const end = top >= 0 ? top : lines.length
+  for (let i = 0; i < end; i++) {
+    tryText(lines[i], [i])
+    if (i + 1 < end) tryText(`${lines[i]} ${lines[i + 1]}`, [i, i + 1])
+  }
+  if (!best) lines.forEach((l, i) => tryText(l, [i]))
   return best
+}
+
+/** Main stats that only exist on one slot, so the slot is certain from them. */
+export function slotFromMain(stat: DiscStat): number {
+  const slots = Object.entries(SLOT_MAINS)
+    .filter(([, m]) => m.includes(stat))
+    .map(([s]) => +s)
+  return slots.length === 1 ? slots[0] : 0
+}
+
+/** "[3]" (or "(3]", "|3]" … as OCR reads brackets) in a piece of text. */
+export function findSlot(text: string): number {
+  const m = cleanNumbers(text).match(/[[(|{]\s*([1-6])\s*[\])|}]/)
+  return m ? parseInt(m[1], 10) : 0
 }
 
 /** Reads "<stat name> [+N] <value>[%]" from one line. */
 export function parseStatLine(raw: string): StatLine | null {
-  const line = cleanNumbers(raw)
+  // "#1" is a common misread of the orange "+1".
+  const line = cleanNumbers(raw).replace(/#\s*(\d)/g, '+$1')
   const hit = NAMES.find(([re]) => re.test(line))
   if (!hit) return null
   let stat = hit[1]
@@ -125,9 +162,10 @@ export function parseDiscText(text: string): ParseResult {
     set = setHit && setHit.score >= 0.4 ? setHit.set : ''
   } else if (setHit.score < 0.85) warnings.push(`Set name was unclear; guessed ${setHit.set}.`)
   let slot = 0
-  const slotLine = setHit ? lines[setHit.line] : ''
-  const slotMatch = cleanNumbers(slotLine).match(/[[(|{]\s*([1-6])\s*[\])|}]/) ?? text.match(/[[(]\s*([1-6])\s*[\])]/)
-  if (slotMatch) slot = parseInt(slotMatch[1], 10)
+  let slotFrom: ParseResult['slotFrom'] = 'none'
+  const nameText = setHit ? setHit.lines.map((i) => lines[i]).join(' ') : ''
+  slot = findSlot(nameText) || findSlot(text.replace(/\d+\s*\/\s*\d+/g, ''))
+  if (slot) slotFrom = 'name'
 
   // Level and rarity.
   let level = 15
@@ -144,7 +182,7 @@ export function parseDiscText(text: string): ParseResult {
   const subIdx = lines.findIndex((l) => /sub[\s-]*stat/i.test(l))
   const statLines: { line: number; s: StatLine }[] = []
   lines.forEach((l, i) => {
-    if (setHit && i === setHit.line) return
+    if (setHit && setHit.lines.includes(i)) return
     if (/main\s*stat|sub[\s-]*stat|^lv\.?/i.test(l)) return
     const s = parseStatLine(l)
     if (s) statLines.push({ line: i, s })
@@ -161,18 +199,20 @@ export function parseDiscText(text: string): ParseResult {
   if (main) delete main.rolls
   subs = subs.filter((s) => SUB_STATS.includes(s.stat)).slice(0, 4)
 
-  // Slot from the main stat when the "[N]" was not readable.
-  if (!slot && main) {
-    if (main.stat === 'hp') slot = 1
-    else if (main.stat === 'atk') slot = 2
-    else if (main.stat === 'def') slot = 3
-    else {
-      const slots = Object.entries(SLOT_MAINS).filter(([, m]) => m.includes(main!.stat)).map(([s]) => +s)
-      if (slots.length === 1) slot = slots[0]
+  // Slot from the main stat when the "[N]" was not readable. Certain when that main
+  // stat exists on one slot only (HP flat → 1, DEF flat → 3, Fire DMG → 5 …).
+  if (main) {
+    const only = slotFromMain(main.stat)
+    if (!slot && only) {
+      slot = only
+      slotFrom = 'main'
     }
-    if (slot) warnings.push(`Slot number not found; guessed slot ${slot} from the main stat.`)
+    // A bracket number that disagrees with the main stat is caught by the check below.
   }
-  if (!slot) warnings.push('Slot number not found.')
+  if (!slot) {
+    const options = main ? Object.entries(SLOT_MAINS).filter(([, m]) => m.includes(main!.stat)).map(([s]) => s) : []
+    warnings.push(options.length ? `Slot number not read (could be ${options.join(' / ')}).` : 'Slot number not found.')
+  }
   if (!main) warnings.push('Main stat not found.')
   else if (slot && !SLOT_MAINS[slot].includes(main.stat))
     warnings.push(`Main stat ${main.stat} is not possible on slot ${slot}; check it.`)
@@ -231,5 +271,6 @@ export function parseDiscText(text: string): ParseResult {
       subs,
     },
     warnings,
+    slotFrom,
   }
 }

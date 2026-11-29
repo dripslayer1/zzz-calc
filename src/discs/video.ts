@@ -3,8 +3,8 @@
 // panel is only read (OCR) when it has changed and then held still, so one
 // read happens per disc instead of per frame.
 import { sameDisc, type Disc } from './model.ts'
-import { readFrame, type Region } from './ocr.ts'
-import { parseDiscText } from './parse.ts'
+import { type Region } from './ocr.ts'
+import { readDisc } from './read.ts'
 
 /** Seconds between sampled frames (15 per second). */
 const STEP = 1 / 15
@@ -132,8 +132,7 @@ export async function scanVideo(
     prev = sig
     if (still && isNew) {
       lastRead = sig
-      const { text, preview } = await readFrame(video, video.videoWidth, video.videoHeight, region)
-      const { disc, warnings } = parseDiscText(text)
+      const { text, preview, disc, warnings } = await readDisc(video, video.videoWidth, video.videoHeight, region)
       // Frames that are not a disc panel (menus, transitions) have neither a set nor stats.
       const looksLikeDisc = !!disc.set && disc.main.value > 0
       if (looksLikeDisc && !found.some((f) => sameDisc(f, disc))) {
