@@ -28,7 +28,7 @@ function importEndpoint(): Plugin {
           try {
             const { kind, slug, data } = JSON.parse(body) as { kind: string; slug: string; data: unknown }
             if (!/^[a-z0-9-]+$/.test(slug) || !/^[a-z]+$/.test(kind)) throw new Error('bad name')
-            const dir = resolve(__dirname, 'raw-data', kind)
+            const dir = resolve(import.meta.dirname, 'raw-data', kind)
             mkdirSync(dir, { recursive: true })
             writeFileSync(resolve(dir, `${slug}.json`), JSON.stringify(data, null, 1))
             res.end('ok')
