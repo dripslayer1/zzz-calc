@@ -25,3 +25,6 @@ dist-ssr
 
 # Raw page extracts used by npm run gen
 raw-data
+
+# OCR engine files (copied by npm run ocr)
+public/ocr

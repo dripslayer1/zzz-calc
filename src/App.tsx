@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import InventoryPage from './discs/InventoryPage.tsx'
 import { allAgents, allEngines, mainAgents, registry } from './data/index.ts'
 import {
   buffEffects,
@@ -26,7 +27,7 @@ import './App.css'
 const fmt = (n: number, d = 0) =>
   n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 
-export default function App() {
+function ComparerPage() {
   const [state, setState] = usePersistentState()
   const update = (fn: (s: AppState) => AppState) => setState((s) => fn(structuredClone(s)))
 
@@ -49,7 +50,7 @@ export default function App() {
   )
 
   return (
-    <div className="app">
+    <>
       <header className="top">
         <div>
           <h1>ZZZ Build Comparer</h1>
@@ -92,6 +93,32 @@ export default function App() {
         Kit numbers from Prydwen. In-combat % buffs to HP / ATK are applied to the stat-screen value.
         Buff uptimes are averaged, so a 90% uptime counts as 90% of the buff.
       </footer>
+    </>
+  )
+}
+
+const PAGES = [
+  { hash: '#compare', label: 'Build Comparer' },
+  { hash: '#discs', label: 'Disc Inventory' },
+] as const
+
+export default function App() {
+  const [hash, setHash] = useState(() => location.hash || '#compare')
+  useEffect(() => {
+    const on = () => setHash(location.hash || '#compare')
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return (
+    <div className="app">
+      <nav className="tabs">
+        {PAGES.map((p) => (
+          <a key={p.hash} href={p.hash} className={hash === p.hash ? 'active' : ''}>
+            {p.label}
+          </a>
+        ))}
+      </nav>
+      {hash === '#discs' ? <InventoryPage /> : <ComparerPage />}
     </div>
   )
 }

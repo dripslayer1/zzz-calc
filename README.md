@@ -23,6 +23,20 @@ npm run build
 - Any agent can be the main DPS. Each gets an automatic starting rotation (its strongest basic,
   EX, Dodge Counter, Chain and Ultimate hits); Yidhari's is hand-made.
 
+## Disc Inventory (scanner)
+
+The **Disc Inventory** tab reads Drive Disc screenshots with OCR (tesseract.js) entirely in the
+browser — the engine files are served from `public/ocr/` (copied by `npm run ocr`, which runs
+before `dev` / `build`), so no image or data leaves the computer.
+
+1. Open a disc's details in game and screenshot it (Win + Shift + S), then press **Ctrl + V** on the
+   page, or drop / choose many screenshots at once.
+2. Optional: drag a box around the disc panel on the first screenshot; the same box is used for all
+   screenshots of that size (more accurate than reading the whole screen).
+3. Each result is shown next to the cleaned image it was read from, with warnings for anything
+   guessed. Fix fields if needed, then save. Discs are kept in this browser; Export / Import JSON
+   moves them between browsers.
+
 **Not modelled yet:** Anomaly / Disorder / Abloom damage, Sharp / Laceration (Armorer), Honed Edge
 (Ye Shunguang), Daze. For those agents only direct hits are counted, and the page says so.
 
@@ -56,5 +70,5 @@ Kit numbers come from Prydwen (read 2026-11-28).
 
 1. Build comparer for one team (done).
 2. All agents, W-Engines and disc sets (done; Anomaly / Armorer damage still to come).
-3. Disc inventory + screenshot scanner (OCR in the browser).
+3. Disc inventory + screenshot scanner (done; needs tuning on real game screenshots).
 4. Optimizer: search your discs for the best build.

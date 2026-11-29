@@ -1,0 +1,196 @@
+// Turns OCR text of a Drive Disc details screen into a Disc. OCR is messy, so
+// everything is matched loosely and every guess is reported as a warning for
+// the review step.
+import {
+  DISC_SETS,
+  IS_PERCENT,
+  MAX_LEVEL,
+  PERCENT_TWIN,
+  SLOT_MAINS,
+  SUB_STATS,
+  type Disc,
+  type DiscStat,
+  type StatLine,
+} from './model.ts'
+
+export interface ParseResult {
+  disc: Omit<Disc, 'id'>
+  warnings: string[]
+}
+
+/** Stat names as the game writes them (longest first so "CRIT DMG" wins over "DMG"). */
+const NAMES: [RegExp, DiscStat][] = [
+  [/anomaly\s*prof/i, 'anomalyProficiency'],
+  [/anomaly\s*mast/i, 'anomalyMastery'],
+  [/energy\s*regen/i, 'energyRegenPct'],
+  [/crit\s*rate/i, 'critRate'],
+  [/crit\s*dmg/i, 'critDmg'],
+  [/pen\s*ratio/i, 'penRatio'],
+  [/physical\s*dmg/i, 'physicalDmg'],
+  [/fire\s*dmg/i, 'fireDmg'],
+  [/ice\s*dmg/i, 'iceDmg'],
+  [/electric\s*dmg/i, 'electricDmg'],
+  [/ether\s*dmg/i, 'etherDmg'],
+  [/wind\s*dmg/i, 'windDmg'],
+  [/impact/i, 'impactPct'],
+  [/\bpen\b/i, 'pen'],
+  [/\bhp\b/i, 'hp'],
+  [/\batk\b/i, 'atk'],
+  [/\bdef\b/i, 'def'],
+]
+
+/** Fix common OCR slips inside numbers ("1O.8" → "10.8", "2,2OO" → "2,200"). */
+function cleanNumbers(line: string) {
+  let prev = ''
+  let out = line
+  // Repeat so runs like "2OO" become "200".
+  while (out !== prev) {
+    prev = out
+    out = out.replace(/(?<=[\d,.])[Oo]|[Oo](?=[\d,.])/g, '0').replace(/(?<=\d)[lI|]|[lI|](?=\d)/g, '1')
+  }
+  return out
+}
+
+function levenshtein(a: string, b: string) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return dp[a.length][b.length]
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z&]/g, '')
+
+/** Best-matching disc set name in the text, with a 0..1 confidence. */
+export function findSet(lines: string[]): { set: string; score: number; line: number } | null {
+  let best: { set: string; score: number; line: number } | null = null
+  lines.forEach((raw, i) => {
+    const line = norm(raw.replace(/\[.*?\]/g, ''))
+    if (line.length < 4) return
+    for (const set of DISC_SETS) {
+      const target = norm(set)
+      // Compare against the part of the line with the same length (sets often share a line with "[1]").
+      let score = 0
+      if (line.includes(target)) score = 1
+      else {
+        for (let start = 0; start + Math.min(target.length, line.length) <= line.length; start++) {
+          const part = line.slice(start, start + target.length)
+          score = Math.max(score, 1 - levenshtein(part, target) / target.length)
+        }
+      }
+      if (!best || score > best.score) best = { set, score, line: i }
+    }
+  })
+  return best
+}
+
+/** Reads "<stat name> [+N] <value>[%]" from one line. */
+export function parseStatLine(raw: string): StatLine | null {
+  const line = cleanNumbers(raw)
+  const hit = NAMES.find(([re]) => re.test(line))
+  if (!hit) return null
+  let stat = hit[1]
+  const after = line.slice(line.search(hit[0]))
+  // Value = last number on the line; "+N" right after the name = extra rolls.
+  const nums = [...after.matchAll(/(\+?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(%?)/g)]
+  if (!nums.length) return null
+  const last = nums[nums.length - 1]
+  const value = parseFloat(last[2].replace(/,/g, ''))
+  const percent = last[3] === '%'
+  const rollTok = nums.find((n) => n[1] === '+' && n !== last)
+  if (percent && PERCENT_TWIN[stat]) stat = PERCENT_TWIN[stat]!
+  if (!percent && IS_PERCENT(stat) && !['impactPct', 'energyRegenPct', 'anomalyMastery'].includes(stat)) {
+    // A percent stat without "%" is usually OCR dropping the sign; keep the stat, value is still right.
+  }
+  const out: StatLine = { stat, value }
+  if (rollTok) out.rolls = 1 + parseInt(rollTok[2], 10)
+  return out
+}
+
+export function parseDiscText(text: string): ParseResult {
+  const warnings: string[] = []
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+
+  // Set and slot.
+  const setHit = findSet(lines)
+  let set = setHit?.set ?? ''
+  if (!setHit || setHit.score < 0.6) {
+    warnings.push('Could not read the disc set name.')
+    set = setHit && setHit.score >= 0.4 ? setHit.set : ''
+  } else if (setHit.score < 0.85) warnings.push(`Set name was unclear; guessed ${setHit.set}.`)
+  let slot = 0
+  const slotLine = setHit ? lines[setHit.line] : ''
+  const slotMatch = cleanNumbers(slotLine).match(/[[(|{]\s*([1-6])\s*[\])|}]/) ?? text.match(/[[(]\s*([1-6])\s*[\])]/)
+  if (slotMatch) slot = parseInt(slotMatch[1], 10)
+
+  // Level and rarity.
+  let level = 15
+  let rarity: Disc['rarity'] = 'S'
+  const lv = cleanNumbers(text).match(/Lv\.?\s*(\d{1,2})\s*\/\s*(\d{1,2})/i)
+  if (lv) {
+    level = parseInt(lv[1], 10)
+    const max = parseInt(lv[2], 10)
+    rarity = max === 12 ? 'A' : max === 9 ? 'B' : 'S'
+  } else warnings.push('Level not found; assumed 15/15 (S-rank).')
+
+  // Stats: after "Main Stat" / "Sub-Stats" headers if present, otherwise in order.
+  const mainIdx = lines.findIndex((l) => /main\s*stat/i.test(l))
+  const subIdx = lines.findIndex((l) => /sub[\s-]*stat/i.test(l))
+  const statLines: { line: number; s: StatLine }[] = []
+  lines.forEach((l, i) => {
+    if (setHit && i === setHit.line) return
+    if (/main\s*stat|sub[\s-]*stat|^lv\.?/i.test(l)) return
+    const s = parseStatLine(l)
+    if (s) statLines.push({ line: i, s })
+  })
+  let main: StatLine | undefined
+  let subs: StatLine[] = []
+  if (mainIdx >= 0) {
+    main = statLines.find((x) => x.line > mainIdx && (subIdx < 0 || x.line < subIdx))?.s
+    subs = statLines.filter((x) => (subIdx >= 0 ? x.line > subIdx : x.line > mainIdx && x.s !== main)).map((x) => x.s)
+  } else {
+    main = statLines[0]?.s
+    subs = statLines.slice(1).map((x) => x.s)
+  }
+  if (main) delete main.rolls
+  subs = subs.filter((s) => SUB_STATS.includes(s.stat)).slice(0, 4)
+
+  // Slot from the main stat when the "[N]" was not readable.
+  if (!slot && main) {
+    if (main.stat === 'hp') slot = 1
+    else if (main.stat === 'atk') slot = 2
+    else if (main.stat === 'def') slot = 3
+    else {
+      const slots = Object.entries(SLOT_MAINS).filter(([, m]) => m.includes(main!.stat)).map(([s]) => +s)
+      if (slots.length === 1) slot = slots[0]
+    }
+    if (slot) warnings.push(`Slot number not found; guessed slot ${slot} from the main stat.`)
+  }
+  if (!slot) warnings.push('Slot number not found.')
+  if (!main) warnings.push('Main stat not found.')
+  else if (slot && !SLOT_MAINS[slot].includes(main.stat))
+    warnings.push(`Main stat ${main.stat} is not possible on slot ${slot}; check it.`)
+
+  const expectedSubs = Math.min(4, rarity === 'S' ? 4 : 3)
+  if (subs.length < expectedSubs && level >= 12) warnings.push(`Only ${subs.length} substats read.`)
+  if (subs.some((s) => s.rolls === undefined)) {
+    for (const s of subs) if (s.rolls === undefined) s.rolls = 1
+  }
+  if (level > MAX_LEVEL[rarity]) warnings.push('Level is higher than the max for this rarity.')
+
+  return {
+    disc: {
+      set,
+      slot,
+      rarity,
+      level,
+      main: main ?? { stat: SLOT_MAINS[slot || 1][0], value: 0 },
+      subs,
+    },
+    warnings,
+  }
+}
