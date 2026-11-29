@@ -35,8 +35,8 @@ before `dev` / `build`), so no image or data leaves the computer.
    the disc panel is only read when it changed and then held still, repeats are dropped, and discs
    you already saved are skipped. Compare the "found" count with the in-game disc count.
    **Screenshots:** Win + Shift + S, then **Ctrl + V** on the page (or drop many at once).
-2. Optional: drag a box around the disc panel on the first screenshot; the same box is used for all
-   screenshots of that size (more accurate than reading the whole screen).
+2. On a full 16:9 screen the disc panel position is found automatically (measured on a real
+   2560×1440 recording). For other layouts, drag a box around the panel once; it is reused.
 3. Each result is shown next to the cleaned image it was read from, with warnings for anything
    guessed. Fix fields if needed, then save. Discs are kept in this browser; Export / Import JSON
    moves them between browsers.
@@ -74,5 +74,5 @@ Kit numbers come from Prydwen (read 2026-11-28).
 
 1. Build comparer for one team (done).
 2. All agents, W-Engines and disc sets (done; Anomaly / Armorer damage still to come).
-3. Disc inventory + screenshot scanner (done; needs tuning on real game screenshots).
+3. Disc inventory + screenshot / video scanner (done; checked on a real 16 s recording: 18/18 discs).
 4. Optimizer: search your discs for the best build.

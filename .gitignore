@@ -28,3 +28,6 @@ raw-data
 
 # OCR engine files (copied by npm run ocr)
 public/ocr
+
+# Local test media
+public/_test

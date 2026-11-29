@@ -177,8 +177,10 @@ export function parseDiscText(text: string): ParseResult {
   else if (slot && !SLOT_MAINS[slot].includes(main.stat))
     warnings.push(`Main stat ${main.stat} is not possible on slot ${slot}; check it.`)
 
-  // Substat values are whole multiples of one roll (S-rank). Use that to fix a lost
-  // decimal point ("72%" -> "7.2%") and the roll count when "+N" was not read.
+  // Substat values are whole multiples of one roll (S-rank). An impossible value is
+  // usually an OCR slip: a lost decimal point ("72" for 7.2) or an extra digit
+  // ("71.2" for 7.2, seen in real recordings). Try those and keep the one that
+  // matches the "+N" shown in game (no "+N" = 1 roll).
   if (rarity === 'S') {
     for (const s of subs) {
       const roll = SUB_ROLL_S[s.stat]
@@ -188,9 +190,23 @@ export function parseDiscText(text: string): ParseResult {
         const r = Math.round(k)
         return r >= 1 && r <= 6 && Math.abs(k - r) < 0.03 ? r : 0
       }
-      if (!rollsFor(s.value) && rollsFor(s.value / 10)) {
-        s.value = Math.round(s.value) / 10
-        warnings.push(`Fixed a missing decimal point in ${STAT_LABEL[s.stat]} (${s.value}).`)
+      if (!rollsFor(s.value)) {
+        const str = String(s.value)
+        const cands = new Set<number>([Math.round(s.value) / 10])
+        for (let i = 0; i < str.length; i++) {
+          if (!/\d/.test(str[i])) continue
+          const c = parseFloat(str.slice(0, i) + str.slice(i + 1))
+          if (Number.isFinite(c)) cands.add(c)
+        }
+        if (!str.includes('.') && str.length >= 2) cands.add(parseFloat(`${str.slice(0, -1)}.${str.slice(-1)}`))
+        const fits = [...cands].filter((c) => rollsFor(c))
+        const expected = s.rolls ?? 1
+        const match = fits.find((c) => rollsFor(c) === expected)
+        const pick = match ?? (fits.length === 1 ? fits[0] : undefined)
+        if (pick !== undefined) {
+          if (match === undefined) warnings.push(`Corrected ${STAT_LABEL[s.stat]} ${s.value} to ${pick}; check it.`)
+          s.value = pick
+        }
       }
       const k = rollsFor(s.value)
       if (k) s.rolls = k

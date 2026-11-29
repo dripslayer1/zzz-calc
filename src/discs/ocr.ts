@@ -7,9 +7,28 @@ export interface Region {
   y: number
   w: number
   h: number
+  /** Set when the user chose to read the whole image (no automatic panel position). */
+  whole?: boolean
 }
 
+/** Default: automatic (the ZZZ panel on 16:9 screens, else the whole image). */
 export const FULL: Region = { x: 0, y: 0, w: 1, h: 1 }
+export const WHOLE: Region = { ...FULL, whole: true }
+
+/**
+ * Where the disc details panel sits on a full 16:9 ZZZ screen (measured on a real
+ * 2560x1440 recording; the game UI scales with the screen).
+ */
+export const ZZZ_PANEL_16_9: Region = { x: 0.7325, y: 0.24, w: 0.2225, h: 0.471 }
+
+export const isAuto = (r: Region) => !r.whole && r.x === 0 && r.y === 0 && r.w === 1 && r.h === 1
+
+/** The area actually read for an image of this size. */
+export function effectiveRegion(r: Region, width: number, height: number): Region {
+  if (r.whole) return FULL
+  if (!isAuto(r)) return r
+  return Math.abs(width / height - 16 / 9) < 0.02 ? ZZZ_PANEL_16_9 : FULL
+}
 
 let workerPromise: Promise<Worker> | null = null
 
@@ -80,7 +99,7 @@ export function prepare(src: CanvasImageSource, width: number, height: number, r
 }
 
 export function readText(img: HTMLImageElement, region: Region) {
-  return readFrame(img, img.naturalWidth, img.naturalHeight, region)
+  return readFrame(img, img.naturalWidth, img.naturalHeight, effectiveRegion(region, img.naturalWidth, img.naturalHeight))
 }
 
 /** OCR any drawable source (image, video frame, canvas). */

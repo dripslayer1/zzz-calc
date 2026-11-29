@@ -77,5 +77,25 @@ ATK 38
 PEN 9`)
   assert.deepEqual(r.disc.subs[0], { stat: 'critRate', value: 7.2, rolls: 3 })
   assert.deepEqual(r.disc.subs[2], { stat: 'atk', value: 38, rolls: 2 })
-  assert.ok(r.warnings.some((w) => w.includes('decimal')))
+  assert.deepEqual(r.warnings, [])
+})
+
+test('real recording: "7.2%" read as "71.2" is corrected using the +N', () => {
+  // OCR text from a real ZZZ recording (Thorned Rose [1]; game shows CRIT Rate +2 7.2%).
+  const r = parseDiscText(`Thorned Rose [1]
+Lv. 15/15
+Main Stat
+HP 2,200
+Sub-Stats
+ATK 3%
+ATK 19
+CRIT Rate +2 71.2%
+DEF +3 19.2%`)
+  assert.deepEqual(r.disc.subs, [
+    { stat: 'atkPct', value: 3, rolls: 1 },
+    { stat: 'atk', value: 19, rolls: 1 },
+    { stat: 'critRate', value: 7.2, rolls: 3 },
+    { stat: 'defPct', value: 19.2, rolls: 4 },
+  ])
+  assert.deepEqual(r.warnings, [])
 })

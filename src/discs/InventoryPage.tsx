@@ -11,7 +11,7 @@ import {
   type DiscStat,
   type StatLine,
 } from './model.ts'
-import { FULL, loadImage, readText, type Region } from './ocr.ts'
+import { FULL, WHOLE, effectiveRegion, isAuto, loadImage, readText, type Region } from './ocr.ts'
 import { parseDiscText } from './parse.ts'
 import { frameImage, openVideo, scanVideo, type VideoProgress } from './video.ts'
 import { useDiscs, useScanRegion } from './store.ts'
@@ -119,7 +119,7 @@ export default function InventoryPage() {
     try {
       await scanVideo(
         job.video,
-        latest.current.region,
+        effectiveRegion(latest.current.region, job.video.videoWidth, job.video.videoHeight),
         latest.current.discs,
         (d) =>
           setQueue((q) => [
@@ -213,7 +213,7 @@ export default function InventoryPage() {
               abort.current?.abort()
               setJob(null)
             }}
-            regionSet={!(region.w === 1 && region.h === 1)}
+            regionSet={!!job.video.videoWidth && effectiveRegion(region, job.video.videoWidth, job.video.videoHeight).w < 1}
           />
         )}
         {sample && <RegionPicker img={sample} region={region} onChange={setRegion} />}
@@ -450,13 +450,20 @@ function RegionPicker({ img, region, onChange }: { img: HTMLImageElement; region
     const r = box.current!.getBoundingClientRect()
     return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }
   }
-  const shown = live ?? region
-  const isFull = region.w === 1 && region.h === 1
+  const used = effectiveRegion(region, img.naturalWidth, img.naturalHeight)
+  const shown = live ?? used
+  const auto = isAuto(region)
+  const readsAll = used.w === 1 && used.h === 1
   return (
     <div className="region">
       <p className="hint">
-        <b>Reading area:</b> drag a box around the disc details panel on this screenshot. All your screenshots use the
-        same box, so they should be the same size and layout. {isFull ? 'Right now the whole image is read.' : ''}
+        <b>Reading area:</b>{' '}
+        {auto && !readsAll
+          ? 'using the usual ZZZ disc panel position for a full 16:9 screen (the box below). '
+          : readsAll
+            ? 'the whole image is read. '
+            : 'your own box (below). '}
+        Drag a new box around the disc details panel if it is wrong; it is used for every screenshot / video of this size.
       </p>
       <div
         ref={box}
@@ -481,11 +488,18 @@ function RegionPicker({ img, region, onChange }: { img: HTMLImageElement; region
           <div className="region-box" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%`, width: `${shown.w * 100}%`, height: `${shown.h * 100}%` }} />
         )}
       </div>
-      {!isFull && (
-        <button className="ghost" onClick={() => onChange(FULL)}>
-          Read the whole image instead
-        </button>
-      )}
+      <div className="btns region-btns">
+        {!auto && (
+          <button className="ghost" onClick={() => onChange(FULL)}>
+            Use the automatic position
+          </button>
+        )}
+        {!readsAll && (
+          <button className="ghost" onClick={() => onChange(WHOLE)}>
+            Read the whole image instead
+          </button>
+        )}
+      </div>
     </div>
   )
 }
