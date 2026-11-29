@@ -39,18 +39,18 @@ export function loadImage(src: Blob): Promise<HTMLImageElement> {
  * Crop, scale up and clean the image for OCR: grayscale, white text on dark
  * becomes dark text on white, and contrast is stretched.
  */
-export function prepare(img: HTMLImageElement, region: Region): HTMLCanvasElement {
-  const sx = Math.round(region.x * img.naturalWidth)
-  const sy = Math.round(region.y * img.naturalHeight)
-  const sw = Math.max(1, Math.round(region.w * img.naturalWidth))
-  const sh = Math.max(1, Math.round(region.h * img.naturalHeight))
+export function prepare(src: CanvasImageSource, width: number, height: number, region: Region): HTMLCanvasElement {
+  const sx = Math.round(region.x * width)
+  const sy = Math.round(region.y * height)
+  const sw = Math.max(1, Math.round(region.w * width))
+  const sh = Math.max(1, Math.round(region.h * height))
   const scale = sw < 1200 ? Math.min(3, 1200 / sw) : 1
   const c = document.createElement('canvas')
   c.width = Math.round(sw * scale)
   c.height = Math.round(sh * scale)
   const ctx = c.getContext('2d', { willReadFrequently: true })!
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height)
+  ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height)
   const data = ctx.getImageData(0, 0, c.width, c.height)
   const px = data.data
   let sum = 0
@@ -79,8 +79,18 @@ export function prepare(img: HTMLImageElement, region: Region): HTMLCanvasElemen
   return c
 }
 
-export async function readText(img: HTMLImageElement, region: Region): Promise<{ text: string; preview: string }> {
-  const canvas = prepare(img, region)
+export function readText(img: HTMLImageElement, region: Region) {
+  return readFrame(img, img.naturalWidth, img.naturalHeight, region)
+}
+
+/** OCR any drawable source (image, video frame, canvas). */
+export async function readFrame(
+  src: CanvasImageSource,
+  width: number,
+  height: number,
+  region: Region,
+): Promise<{ text: string; preview: string }> {
+  const canvas = prepare(src, width, height, region)
   const worker = await getWorker()
   const { data } = await worker.recognize(canvas)
   return { text: data.text, preview: canvas.toDataURL('image/png') }

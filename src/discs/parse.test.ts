@@ -64,3 +64,18 @@ test('element DMG main stat and PEN Ratio', () => {
   assert.deepEqual(parseStatLine('PEN Ratio 24%'), { stat: 'penRatio', value: 24 })
   assert.deepEqual(parseStatLine('Anomaly Mastery 30%'), { stat: 'anomalyMastery', value: 30 })
 })
+
+test('lost decimal point and missing +N are fixed from roll values', () => {
+  const r = parseDiscText(`Yunkui Tales [4]
+Lv. 15/15
+Main Stat
+CRIT DMG 48%
+Sub-Stats
+CRIT Rate +2 72%
+HP% 3%
+ATK 38
+PEN 9`)
+  assert.deepEqual(r.disc.subs[0], { stat: 'critRate', value: 7.2, rolls: 3 })
+  assert.deepEqual(r.disc.subs[2], { stat: 'atk', value: 38, rolls: 2 })
+  assert.ok(r.warnings.some((w) => w.includes('decimal')))
+})

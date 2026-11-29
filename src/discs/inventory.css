@@ -229,3 +229,50 @@ button:disabled {
   color: var(--text);
   border-bottom-color: var(--accent);
 }
+
+.how {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.how > div {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.video-job {
+  margin-top: 12px;
+  background: var(--panel-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.video-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.video-head .x {
+  margin-left: auto;
+}
+
+.bar.big {
+  height: 8px;
+  margin: 10px 0 6px;
+}
+
+.bar.big div {
+  background: var(--accent);
+}
+
+.video-stats {
+  margin: 4px 0 8px;
+  font-variant-numeric: tabular-nums;
+}

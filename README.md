@@ -29,8 +29,12 @@ The **Disc Inventory** tab reads Drive Disc screenshots with OCR (tesseract.js) 
 browser — the engine files are served from `public/ocr/` (copied by `npm run ocr`, which runs
 before `dev` / `build`), so no image or data leaves the computer.
 
-1. Open a disc's details in game and screenshot it (Win + Shift + S), then press **Ctrl + V** on the
-   page, or drop / choose many screenshots at once.
+1. **Screen recording (fastest):** open the Drive Disc inventory, record with Win + Alt + R while
+   clicking through your discs (up to ~5 per second was read reliably in tests; scrolling speed
+   does not matter), then drop the video on the page. Frames are stepped through 15 per second;
+   the disc panel is only read when it changed and then held still, repeats are dropped, and discs
+   you already saved are skipped. Compare the "found" count with the in-game disc count.
+   **Screenshots:** Win + Shift + S, then **Ctrl + V** on the page (or drop many at once).
 2. Optional: drag a box around the disc panel on the first screenshot; the same box is used for all
    screenshots of that size (more accurate than reading the whole screen).
 3. Each result is shown next to the cleaned image it was read from, with warnings for anything

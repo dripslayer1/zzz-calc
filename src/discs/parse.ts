@@ -7,6 +7,8 @@ import {
   MAX_LEVEL,
   PERCENT_TWIN,
   SLOT_MAINS,
+  STAT_LABEL,
+  SUB_ROLL_S,
   SUB_STATS,
   type Disc,
   type DiscStat,
@@ -174,6 +176,27 @@ export function parseDiscText(text: string): ParseResult {
   if (!main) warnings.push('Main stat not found.')
   else if (slot && !SLOT_MAINS[slot].includes(main.stat))
     warnings.push(`Main stat ${main.stat} is not possible on slot ${slot}; check it.`)
+
+  // Substat values are whole multiples of one roll (S-rank). Use that to fix a lost
+  // decimal point ("72%" -> "7.2%") and the roll count when "+N" was not read.
+  if (rarity === 'S') {
+    for (const s of subs) {
+      const roll = SUB_ROLL_S[s.stat]
+      if (!roll) continue
+      const rollsFor = (v: number) => {
+        const k = v / roll
+        const r = Math.round(k)
+        return r >= 1 && r <= 6 && Math.abs(k - r) < 0.03 ? r : 0
+      }
+      if (!rollsFor(s.value) && rollsFor(s.value / 10)) {
+        s.value = Math.round(s.value) / 10
+        warnings.push(`Fixed a missing decimal point in ${STAT_LABEL[s.stat]} (${s.value}).`)
+      }
+      const k = rollsFor(s.value)
+      if (k) s.rolls = k
+      else warnings.push(`${STAT_LABEL[s.stat]} ${s.value} is not a normal substat value; check it.`)
+    }
+  }
 
   const expectedSubs = Math.min(4, rarity === 'S' ? 4 : 3)
   if (subs.length < expectedSubs && level >= 12) warnings.push(`Only ${subs.length} substats read.`)

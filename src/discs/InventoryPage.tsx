@@ -13,6 +13,7 @@ import {
 } from './model.ts'
 import { FULL, loadImage, readText, type Region } from './ocr.ts'
 import { parseDiscText } from './parse.ts'
+import { frameImage, openVideo, scanVideo, type VideoProgress } from './video.ts'
 import { useDiscs, useScanRegion } from './store.ts'
 import './inventory.css'
 
@@ -28,6 +29,16 @@ interface QueueItem {
   warnings: string[]
   error?: string
 }
+
+interface VideoJob {
+  name: string
+  video: HTMLVideoElement
+  status: 'ready' | 'running' | 'done' | 'error'
+  progress?: VideoProgress
+  error?: string
+}
+
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 
 let n = 0
 const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(n++).toString(36)}`
@@ -85,8 +96,49 @@ export default function InventoryPage() {
     busy.current = false
   }, [])
 
+  const [job, setJob] = useState<VideoJob | null>(null)
+  const abort = useRef<AbortController | null>(null)
+
+  const addVideo = useCallback(async (file: Blob, name: string) => {
+    abort.current?.abort()
+    try {
+      const video = await openVideo(file)
+      // Show a frame so the reading area can be drawn on the video itself.
+      setSample(await frameImage(video, Math.min(1, video.duration / 2)))
+      setJob({ name, video, status: 'ready' })
+    } catch (e) {
+      setJob({ name, video: document.createElement('video'), status: 'error', error: e instanceof Error ? e.message : String(e) })
+    }
+  }, [])
+
+  const runVideo = async () => {
+    if (!job) return
+    const ctrl = new AbortController()
+    abort.current = ctrl
+    setJob({ ...job, status: 'running' })
+    try {
+      await scanVideo(
+        job.video,
+        latest.current.region,
+        latest.current.discs,
+        (d) =>
+          setQueue((q) => [
+            ...q,
+            { id: uid('vid'), name: `${job.name} at ${mmss(d.time)}`, status: 'done', preview: d.preview, text: d.text, draft: d.disc, warnings: d.warnings },
+          ]),
+        (progress) => setJob((j) => (j ? { ...j, progress } : j)),
+        ctrl.signal,
+      )
+      setJob((j) => (j ? { ...j, status: 'done' } : j))
+    } catch (e) {
+      setJob((j) => (j ? { ...j, status: 'error', error: String(e) } : j))
+    }
+  }
+
   const addFiles = useCallback(
     async (list: Blob[], names: string[]) => {
+      const vid = list.findIndex((f) => f.type.startsWith('video/'))
+      if (vid >= 0) return addVideo(list[vid], names[vid] ?? 'video')
       const imgs = list.filter((f) => f.type.startsWith('image/'))
       if (!imgs.length) return
       if (!sample) setSample(await loadImage(imgs[0]))
@@ -98,17 +150,17 @@ export default function InventoryPage() {
       setQueue((q) => [...q, ...items])
       runQueue()
     },
-    [sample, runQueue],
+    [sample, runQueue, addVideo],
   )
 
   // Paste screenshots with Ctrl+V anywhere on the page.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const blobs = [...(e.clipboardData?.items ?? [])]
-        .filter((i) => i.type.startsWith('image/'))
+        .filter((i) => i.type.startsWith('image/') || i.type.startsWith('video/'))
         .map((i) => i.getAsFile())
         .filter((f): f is File => !!f)
-      if (blobs.length) addFiles(blobs, blobs.map(() => 'pasted image'))
+      if (blobs.length) addFiles(blobs, blobs.map((b) => (b.type.startsWith('video/') ? 'pasted video' : 'pasted image')))
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
@@ -139,11 +191,31 @@ export default function InventoryPage() {
             + Add by hand
           </button>
         </div>
-        <p className="hint">
-          Open a disc's details in game, take a screenshot (Win + Shift + S), then press <b>Ctrl + V</b> here — or
-          drop / choose several screenshots at once. Everything is read on this computer; nothing is uploaded.
-        </p>
+        <div className="how">
+          <div>
+            <b>Fastest: a screen recording.</b> Open your Drive Disc inventory, start recording with <b>Win + Alt + R</b>,
+            click through your discs (about 2–3 per second is fine; scrolling speed does not matter), stop with Win + Alt + R
+            again, and drop the video here. Recordings are saved in Videos → Captures.
+          </div>
+          <div>
+            <b>Or screenshots:</b> open a disc's details, press Win + Shift + S, then <b>Ctrl + V</b> here. You can also drop
+            many screenshots at once.
+          </div>
+        </div>
+        <p className="hint">Everything is read on this computer; nothing is uploaded.</p>
         <DropZone onFiles={addFiles} />
+        {job && (
+          <VideoPanel
+            job={job}
+            onRun={runVideo}
+            onStop={() => abort.current?.abort()}
+            onClose={() => {
+              abort.current?.abort()
+              setJob(null)
+            }}
+            regionSet={!(region.w === 1 && region.h === 1)}
+          />
+        )}
         {sample && <RegionPicker img={sample} region={region} onChange={setRegion} />}
       </section>
 
@@ -275,6 +347,68 @@ export default function InventoryPage() {
   )
 }
 
+function VideoPanel({
+  job,
+  onRun,
+  onStop,
+  onClose,
+  regionSet,
+}: {
+  job: VideoJob
+  onRun: () => void
+  onStop: () => void
+  onClose: () => void
+  regionSet: boolean
+}) {
+  const p = job.progress
+  const pct = p ? Math.min(100, (p.time / Math.max(0.01, p.duration)) * 100) : 0
+  return (
+    <div className="video-job">
+      <div className="video-head">
+        <b>{job.name}</b>
+        {job.status !== 'error' && <span className="muted">{mmss(job.video.duration || 0)} long</span>}
+        <button className="x" title="Close" onClick={onClose}>
+          ×
+        </button>
+      </div>
+      {job.status === 'error' && <p className="warn">{job.error}</p>}
+      {job.status === 'ready' && (
+        <>
+          <p className="hint">
+            {regionSet
+              ? 'Reading area is set (see below). Check it covers the disc details panel, then start.'
+              : 'Tip: drag a box around the disc details panel on the frame below first — it is faster and more accurate.'}
+          </p>
+          <button onClick={onRun}>Read video</button>
+        </>
+      )}
+      {(job.status === 'running' || job.status === 'done') && p && (
+        <>
+          <div className="bar big">
+            <div style={{ width: `${pct}%` }} />
+          </div>
+          <p className="video-stats">
+            {job.status === 'running' ? `Reading ${mmss(p.time)} / ${mmss(p.duration)} · ` : 'Done · '}
+            <b>{p.found}</b> new discs found
+            {p.skippedSaved > 0 ? ` · ${p.skippedSaved} already saved (skipped)` : ''}
+          </p>
+          {job.status === 'running' && (
+            <button className="ghost" onClick={onStop}>
+              Stop
+            </button>
+          )}
+          {job.status === 'done' && (
+            <p className="hint">
+              Compare {p.found + p.skippedSaved} with the disc count shown in your in-game inventory. If some are missing,
+              record just those again — repeats are ignored.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
 function DropZone({ onFiles }: { onFiles: (files: Blob[], names: string[]) => void }) {
   const [over, setOver] = useState(false)
   return (
@@ -294,7 +428,7 @@ function DropZone({ onFiles }: { onFiles: (files: Blob[], names: string[]) => vo
     >
       <input
         type="file"
-        accept="image/*"
+        accept="image/*,video/*"
         multiple
         onChange={(e) => {
           const f = [...(e.target.files ?? [])]
@@ -302,7 +436,7 @@ function DropZone({ onFiles }: { onFiles: (files: Blob[], names: string[]) => vo
           e.target.value = ''
         }}
       />
-      <span>Drop screenshots here, click to choose, or press Ctrl + V</span>
+      <span>Drop a screen recording or screenshots here, click to choose, or press Ctrl + V</span>
     </label>
   )
 }
