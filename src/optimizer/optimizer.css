@@ -1,0 +1,118 @@
+.optimizer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.optimizer .top {
+  margin-bottom: 0;
+}
+
+.who {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.warn-inline {
+  color: var(--warn);
+}
+
+.optimizer details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+.base-fields {
+  max-width: 640px;
+}
+
+.rules {
+  max-width: 720px;
+  margin-bottom: 10px;
+}
+
+.mains {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.main-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.main-row .stat-label {
+  width: 52px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chip {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chip.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.opt-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.opt-results li {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.opt-results li.win {
+  border-color: var(--accent);
+}
+
+.opt-results li.win .rank-pct {
+  color: var(--accent);
+}
+
+.opt-results .rank-stats {
+  margin: 6px 0 8px;
+}
+
+.opt-discs {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.opt-discs td {
+  border-top: 1px solid var(--line);
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+.opt-discs .subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.opt-discs .crit {
+  color: var(--accent);
+}

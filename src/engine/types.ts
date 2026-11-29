@@ -113,6 +113,8 @@ export interface StatScreen {
   /** Attribute DMG% from disc 5 etc. (not on the stat overview). */
   attrDmg: number
   penRatio: number
+  /** Flat PEN (disc substats). */
+  pen?: number
 }
 
 export interface Build {

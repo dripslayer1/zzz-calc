@@ -400,6 +400,140 @@ const list: DiscSetDef[] = [
     twoPiece: 'Impact +6%',
     fourPiece: 'More Daze from Basic Attacks, Dash Attacks and Dodge Counters (no damage buff).',
   },
+  // ---- Remaining sets (so every set in the game is known) ----
+  {
+    id: 'chaotic-metal',
+    name: 'Chaotic Metal',
+    twoPiece: 'Ether DMG +10%',
+    fourPiece: 'CRIT DMG +20%; +5.5% more per stack (max 6) for 8s when the squad triggers Corruption additional DMG.',
+    fourBuffs: () => {
+      const st = stacks('chaotic.stacks', 'Chaotic Metal Corruption stacks', 6, 0)
+      return {
+        conditions: [st],
+        buffs: [
+          { id: 'chaotic', source: 'Chaotic Metal 4pc', name: 'CRIT DMG +20%', target: 'self', effects: [{ stat: 'critDmg', value: 20 }] },
+          { id: 'chaotic.stacks', source: 'Chaotic Metal 4pc', name: 'CRIT DMG +5.5% per stack', target: 'self', condition: st.id, effects: [{ stat: 'critDmg', value: 5.5 }] },
+        ],
+      }
+    },
+  },
+  {
+    id: 'the-sky-ablaze',
+    name: 'The Sky Ablaze',
+    twoPiece: 'Ether DMG +10%',
+    fourPiece: 'Ether agents: CRIT DMG +30%. EX Special or Ultimate: ATK +10% for 30s.',
+    fourBuffs: (ctx) => ({
+      conditions: [COND.afterEx],
+      buffs: [
+        ...(ctx.self.element === 'Ether'
+          ? [{ id: 'skyablaze.cd', source: 'The Sky Ablaze 4pc', name: 'CRIT DMG +30% (Ether agent)', target: 'self' as const, effects: [{ stat: 'critDmg' as const, value: 30 }] }]
+          : []),
+        { id: 'skyablaze.atk', source: 'The Sky Ablaze 4pc', name: 'ATK +10% after EX / Ultimate', target: 'self', condition: COND.afterEx.id, effects: [{ stat: 'atkPct', value: 10 }] },
+      ],
+    }),
+  },
+  {
+    id: 'thorned-rose',
+    name: 'Thorned Rose',
+    twoPiece: 'DEF +16%',
+    fourPiece: 'DMG +15%. CRIT Rate +8% / +16% when initial DEF is at least 1,000 / 1,800.',
+    fourBuffs: () => {
+      const def = { id: 'thorned.def', label: 'Thorned Rose: initial DEF ≥ 1,000 (half) / ≥ 1,800 (full)', kind: 'uptime' as const, default: 0 }
+      return {
+        conditions: [def],
+        buffs: [
+          { id: 'thorned', source: 'Thorned Rose 4pc', name: 'DMG +15%', target: 'self', effects: [{ stat: 'dmg', value: 15 }] },
+          { id: 'thorned.cr', source: 'Thorned Rose 4pc', name: 'CRIT Rate up to +16% (DEF)', target: 'self', condition: def.id, effects: [{ stat: 'critRate', value: 16 }] },
+        ],
+      }
+    },
+  },
+  {
+    id: 'thunder-metal',
+    name: 'Thunder Metal',
+    twoPiece: 'Electric DMG +10%',
+    fourPiece: 'While an enemy is Shocked: ATK +28%.',
+    fourBuffs: () => {
+      const shock = { id: 'shocked', label: 'An enemy is Shocked', kind: 'uptime' as const, default: 0.5 }
+      return {
+        conditions: [shock],
+        buffs: [{ id: 'thunder', source: 'Thunder Metal 4pc', name: 'ATK +28% (Shocked enemy)', target: 'self', condition: shock.id, effects: [{ stat: 'atkPct', value: 28 }] }],
+      }
+    },
+  },
+  {
+    id: 'shining-aria',
+    name: 'Shining Aria',
+    twoPiece: 'Ether DMG +10%',
+    fourPiece: 'Basic Attack hits: Anomaly Proficiency +36. While an enemy is Stunned: DMG +25% for 18s.',
+    fourBuffs: () => {
+      const st = { id: 'aria.stun', label: 'Shining Aria: an enemy was Stunned in the last 18s', kind: 'uptime' as const, default: 0.6 }
+      return {
+        conditions: [st],
+        buffs: [{ id: 'shiningaria', source: 'Shining Aria 4pc', name: 'DMG +25% (after a Stun)', target: 'self', condition: st.id, effects: [{ stat: 'dmg', value: 25 }] }],
+      }
+    },
+  },
+  {
+    id: 'phaethons-melody',
+    name: "Phaethon's Melody",
+    twoPiece: 'Anomaly Mastery +8%',
+    fourPiece: 'Any squad EX Special: Anomaly Proficiency +45; if another agent used it, Ether DMG +25%.',
+    fourBuffs: () => {
+      const st = { id: 'phaethon', label: "Phaethon's Melody: a teammate used an EX Special (8s)", kind: 'uptime' as const, default: 0.5 }
+      return {
+        conditions: [st],
+        buffs: [{ id: 'phaethon', source: "Phaethon's Melody 4pc", name: 'Ether DMG +25%', target: 'self', onlyElement: 'Ether', condition: st.id, effects: [{ stat: 'dmg', value: 25 }] }],
+      }
+    },
+  },
+  {
+    id: 'chaos-jazz',
+    name: 'Chaos Jazz',
+    twoPiece: 'Anomaly Proficiency +30',
+    fourPiece: 'Fire and Electric DMG +15%. Off-field EX Special / Assist DMG +20%.',
+    fourBuffs: () => ({
+      conditions: [],
+      buffs: [
+        { id: 'chaosjazz.fire', source: 'Chaos Jazz 4pc', name: 'Fire DMG +15%', target: 'self', onlyElement: 'Fire', effects: [{ stat: 'dmg', value: 15 }] },
+        { id: 'chaosjazz.elec', source: 'Chaos Jazz 4pc', name: 'Electric DMG +15%', target: 'self', onlyElement: 'Electric', effects: [{ stat: 'dmg', value: 15 }] },
+      ],
+    }),
+  },
+  {
+    id: 'astral-voice',
+    name: 'Astral Voice',
+    twoPiece: 'ATK +10%',
+    fourPiece: 'Quick Assist entries give the squad Astral stacks (max 3): the agent entering by Quick Assist deals +8% DMG per stack.',
+    fourBuffs: () => {
+      const st = stacks('astral.stacks', 'Astral Voice stacks (on Quick Assist entries)', 3, 0)
+      return {
+        conditions: [st],
+        buffs: [{ id: 'astral', source: 'Astral Voice 4pc', name: 'DMG +8% per stack (Quick Assist entry)', target: 'team', condition: st.id, effects: [{ stat: 'dmg', value: 8 }] }],
+      }
+    },
+  },
+  {
+    id: 'bunny-in-wonderland',
+    name: 'Bunny in Wonderland',
+    twoPiece: 'HP +10%',
+    fourPiece: 'Defense wearer: EX Special or a Defensive / Evasive Assist gives the squad DMG +6% per stack (max 3).',
+    fourBuffs: (ctx) =>
+      ctx.self.specialty === 'Defense'
+        ? (() => {
+            const st = stacks('bunny.stacks', 'Bunny in Wonderland stacks', 3, 3)
+            return {
+              conditions: [st],
+              buffs: [{ id: 'bunny', source: 'Bunny in Wonderland 4pc', name: 'Squad DMG +6% per stack', target: 'team' as const, condition: st.id, effects: [{ stat: 'dmg' as const, value: 6 }] }],
+            }
+          })()
+        : { buffs: [], conditions: [], notes: ['Bunny in Wonderland 4pc only works on a Defense agent.'] },
+  },
+  { id: 'feathered-fate', name: 'Feathered Fate', twoPiece: 'Anomaly Proficiency +30', fourPiece: 'Anomaly Proficiency and Lumiflux Anomaly DMG (not modelled).' },
+  { id: 'freedom-blues', name: 'Freedom Blues', twoPiece: 'Anomaly Proficiency +30', fourPiece: 'Lowers enemy Anomaly Buildup RES (not modelled).' },
+  { id: 'notes-from-the-chained', name: 'Notes From the Chained', twoPiece: 'Ice DMG +10%', fourPiece: 'Anomaly Proficiency and Anomaly / Disorder DMG (not modelled).' },
+  { id: 'soul-rock', name: 'Soul Rock', twoPiece: 'DEF +16%', fourPiece: 'Less damage taken (no damage buff).' },
+  { id: 'wuthering-salon', name: 'Wuthering Salon', twoPiece: 'Wind DMG +10%', fourPiece: 'Anomaly Proficiency and Windswept DMG (not modelled).' },
 ]
 
 export const discs: Record<string, DiscSetDef> = Object.fromEntries(list.map((d) => [d.id, d]))

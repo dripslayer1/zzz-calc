@@ -41,6 +41,22 @@ before `dev` / `build`), so no image or data leaves the computer.
    guessed. Fix fields if needed, then save. Discs are kept in this browser; Export / Import JSON
    moves them between browsers.
 
+## Optimizer
+
+The **Optimizer** tab picks the 6 discs from your inventory that give the most rotation damage for
+the team, W-Engine, rotation and buff uptimes set on the Build Comparer tab.
+
+- Stat screen = agent base stats (level 60) + W-Engine base ATK and bonus stat + disc stats +
+  2-piece bonuses (`src/optimizer/stats.ts`, `sets.ts`). The active 4-piece set's buffs are applied.
+- Search (`src/optimizer/search.ts`, in a Web Worker): measures how much each stat is worth at a
+  realistic build, keeps a short list of discs per slot (best of the 4-piece set being tried, best
+  of everything else, best of the most useful 2-piece sets), then tries every valid combination
+  of the short list with the exact damage maths, and repeats once from the best build found.
+- Rules: 4-piece set (or try all you own), required 2-piece, allowed main stats on slots 4–6.
+- Checked: on random inventories it finds exactly the same best build as trying all 531,441
+  combinations; 480 discs × 11 set options take ~5 s. "Add to Build Comparer" gives the same
+  damage there (differences only from rounding).
+
 **Not modelled yet:** Anomaly / Disorder / Abloom damage, Sharp / Laceration (Armorer), Honed Edge
 (Ye Shunguang), Daze. For those agents only direct hits are counted, and the page says so.
 
@@ -75,4 +91,4 @@ Kit numbers come from Prydwen (read 2026-11-28).
 1. Build comparer for one team (done).
 2. All agents, W-Engines and disc sets (done; Anomaly / Armorer damage still to come).
 3. Disc inventory + screenshot / video scanner (done; checked on a real 16 s recording: 18/18 discs).
-4. Optimizer: search your discs for the best build.
+4. Optimizer (done).

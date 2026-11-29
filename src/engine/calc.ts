@@ -9,6 +9,7 @@ import type {
   RotationRow,
   SkillType,
   StatKey,
+  StatScreen,
 } from './types.ts'
 
 export interface Registry {
@@ -144,17 +145,20 @@ export interface CombatStats {
   sheerDmg: number
 }
 
-export function combatStats(agent: AgentDef, build: Build, t: StatTotals): CombatStats {
-  const s = build.stats
+type Sheer = AgentDef['sheer']
+
+export function combatStats(agent: AgentDef | { sheer?: Sheer }, build: Build | { stats: StatScreen }, t: StatTotals): CombatStats {
+  return combatFromScreen(agent.sheer, build.stats, t)
+}
+
+/** In-combat stats from a stat screen and buff totals (pure: also used by the optimizer worker). */
+export function combatFromScreen(sheer: Sheer, s: StatScreen, t: StatTotals): CombatStats {
   const hp = s.hp * (1 + t.hpPct / 100) + t.hpFlat
   const critRate = s.critRate + t.critRate
   const atk =
     s.atk * (1 + t.atkPct / 100) + t.atkFlat + t.atkPerCritRate * Math.min(Math.max(critRate, 0), 100)
-  const sheerForce = agent.sheer
-    ? s.sheerForce +
-      agent.sheer.fromAtk * (atk - s.atk) +
-      agent.sheer.fromHp * (hp - s.hp) +
-      t.sheerFlat
+  const sheerForce = sheer
+    ? s.sheerForce + sheer.fromAtk * (atk - s.atk) + sheer.fromHp * (hp - s.hp) + t.sheerFlat
     : 0
   return {
     hp,
@@ -165,6 +169,39 @@ export function combatStats(agent: AgentDef, build: Build, t: StatTotals): Comba
     dmg: s.attrDmg + t.dmg,
     sheerDmg: t.sheerDmg,
   }
+}
+
+/**
+ * Expected damage of one hit. Pure (numbers only), so the optimizer worker runs
+ * the exact same maths as the comparer.
+ */
+export function hitDamage(
+  sheer: Sheer,
+  s: StatScreen,
+  t: StatTotals,
+  multiplier: number,
+  enemy: Enemy,
+  stunned: boolean,
+): number {
+  const cs = combatFromScreen(sheer, s, t)
+  const scaling = sheer ? cs.sheerForce : cs.atk
+  const base = (multiplier / 100) * scaling
+  const dmgZone = 1 + cs.dmg / 100
+  const sheerZone = sheer ? 1 + cs.sheerDmg / 100 : 1
+  const cr = Math.min(Math.max(cs.critRate, 0), 100) / 100
+  const critZone = 1 + cr * (cs.critDmg / 100)
+  const resZone = 1 - (enemy.res - t.resIgnore) / 100
+  let defZone = 1
+  if (!sheer) {
+    const eff = Math.max(
+      0,
+      enemy.def * (1 - t.defShred / 100) * (1 - (t.penRatio + s.penRatio) / 100) - (s.pen ?? 0),
+    )
+    defZone = LEVEL_FACTOR / (LEVEL_FACTOR + eff)
+  }
+  const vulnZone = 1 + t.vuln / 100
+  const stunZone = stunned ? (enemy.stunBase + t.stunMult) / 100 : 1
+  return base * dmgZone * sheerZone * critZone * resZone * defZone * vulnZone * stunZone
 }
 
 export interface HitResult {
@@ -214,26 +251,7 @@ export function calcBuild(
     const m = multiplierAt(agent, cfg, row.skillId, row.multName)
     if (!m) continue
     const t = totalsOf(m.type, row.stunned)
-    const cs = combatStats(agent, build, t)
-    const scaling = agent.sheer ? cs.sheerForce : cs.atk
-    const base = (m.value / 100) * scaling
-    const dmgZone = 1 + cs.dmg / 100
-    const sheerZone = agent.sheer ? 1 + cs.sheerDmg / 100 : 1
-    const cr = Math.min(Math.max(cs.critRate, 0), 100) / 100
-    const critZone = 1 + cr * (cs.critDmg / 100)
-    const resZone = 1 - (enemy.res - t.resIgnore) / 100
-    let defZone = 1
-    if (!agent.sheer) {
-      const eff = Math.max(
-        0,
-        enemy.def * (1 - t.defShred / 100) * (1 - (t.penRatio + build.stats.penRatio) / 100),
-      )
-      defZone = LEVEL_FACTOR / (LEVEL_FACTOR + eff)
-    }
-    const vulnZone = 1 + t.vuln / 100
-    const stunZone = row.stunned ? (enemy.stunBase + t.stunMult) / 100 : 1
-    const perHit =
-      base * dmgZone * sheerZone * critZone * resZone * defZone * vulnZone * stunZone
+    const perHit = hitDamage(agent.sheer, build.stats, t, m.value, enemy, row.stunned)
     hits.push({
       rowId: row.id,
       label: `${m.skill.name} — ${m.mult.name || 'hit'}`,

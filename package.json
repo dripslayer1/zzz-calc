@@ -12,7 +12,8 @@
     "gen": "node scripts/gen.mjs",
     "ocr": "node scripts/copy-ocr.mjs",
     "predev": "node scripts/copy-ocr.mjs",
-    "prebuild": "node scripts/copy-ocr.mjs"
+    "prebuild": "node scripts/copy-ocr.mjs",
+    "bench": "node scripts/bench-optimizer.ts"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

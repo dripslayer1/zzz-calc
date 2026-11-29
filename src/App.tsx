@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import InventoryPage from './discs/InventoryPage.tsx'
+import OptimizerPage from './optimizer/OptimizerPage.tsx'
 import { allAgents, allEngines, mainAgents, registry } from './data/index.ts'
 import {
   buffEffects,
@@ -100,6 +101,7 @@ function ComparerPage() {
 const PAGES = [
   { hash: '#compare', label: 'Build Comparer' },
   { hash: '#discs', label: 'Disc Inventory' },
+  { hash: '#optimize', label: 'Optimizer' },
 ] as const
 
 export default function App() {
@@ -118,7 +120,7 @@ export default function App() {
           </a>
         ))}
       </nav>
-      {hash === '#discs' ? <InventoryPage /> : <ComparerPage />}
+      {hash === '#discs' ? <InventoryPage /> : hash === '#optimize' ? <OptimizerPage /> : <ComparerPage />}
     </div>
   )
 }
