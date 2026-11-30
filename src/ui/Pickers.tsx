@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { registry } from '../data/index.ts'
 import type { AgentDef, WEngineDef } from '../engine/defs.ts'
-import { agentImg, engineImg } from './images.ts'
+import { agentImg, engineImg, setImg } from './images.ts'
 import './pickers.css'
 
 
@@ -229,6 +229,57 @@ export function EnginePicker({
           noneLabel="None / no buffs"
           onPick={(id) => {
             onChange(id ?? 'other')
+            setOpen(false)
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+
+export function SetIcon({ name, size = 28 }: { name: string; size?: number }) {
+  return <Img src={setImg(name)} alt={name} size={size} round />
+}
+
+/** Disc set picker by set name (the 4-piece bonus is shown under each set). */
+export function SetPicker({
+  value,
+  options,
+  noneLabel,
+  label = '4-piece set',
+  compact,
+  onChange,
+}: {
+  value: string | null
+  options: { name: string; text: string }[]
+  noneLabel?: string
+  label?: string
+  compact?: boolean
+  onChange: (name: string | null) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const items = useMemo(
+    () => options.map((o) => ({ id: o.name, name: o.name, img: setImg(o.name), sub: o.text, groups: [], rarity: 'S' })),
+    [options],
+  )
+  return (
+    <>
+      <button className={`tile set-tile ${compact ? 'compact' : ''}`} onClick={() => setOpen(true)} title={`Change ${label}`}>
+        {value ? <SetIcon name={value} size={compact ? 30 : 44} /> : <span className="tile-plus small set">+</span>}
+        <span className="tile-text">
+          <b>{value ?? noneLabel ?? `Pick ${label}`}</b>
+        </span>
+      </button>
+      {open && (
+        <PickerModal
+          title={`Pick ${label}`}
+          items={items}
+          filters={[]}
+          round
+          noneLabel={noneLabel}
+          onPick={(id) => {
+            onChange(id)
             setOpen(false)
           }}
           onClose={() => setOpen(false)}

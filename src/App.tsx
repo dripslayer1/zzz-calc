@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import InventoryPage from './discs/InventoryPage.tsx'
 import TeamsPage from './teams/TeamsPage.tsx'
-import { AgentPicker, EnginePicker } from './ui/Pickers.tsx'
+import { AgentPicker, EnginePicker, SetPicker } from './ui/Pickers.tsx'
+import { setId } from './optimizer/sets.ts'
 import OptimizerPage from './optimizer/OptimizerPage.tsx'
 import { allAgents, allEngines, mainAgents, registry } from './data/index.ts'
 import {
@@ -264,14 +265,12 @@ function AgentCard({
           )}
           <label className="wide">
             4-piece disc set
-            <select value={cfg.disc4 ?? ''} onChange={(e) => set({ disc4: e.target.value || null })}>
-              <option value="">— none / other —</option>
-              {discs.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+            <SetPicker
+              value={cfg.disc4 ? (registry.discs[cfg.disc4]?.name ?? null) : null}
+              options={discs.map((d) => ({ name: d.name, text: d.fourPiece }))}
+              noneLabel="None / other"
+              onChange={(name) => set({ disc4: name ? setId(name) : null })}
+            />
           </label>
           {agent.inputs?.map((inp) => (
             <label key={inp.key} className="wide" title={inp.help}>

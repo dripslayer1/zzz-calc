@@ -15,6 +15,9 @@ import { FULL, WHOLE, effectiveRegion, isAuto, loadImage, type Region } from './
 import { readDisc } from './read.ts'
 import { frameImage, openVideo, scanVideo, type VideoProgress } from './video.ts'
 import { useDiscs, useScanRegion } from './store.ts'
+import { registry } from '../data/index.ts'
+import { setId } from '../optimizer/sets.ts'
+import { SetIcon, SetPicker } from '../ui/Pickers.tsx'
 import './inventory.css'
 
 type Draft = Omit<Disc, 'id'>
@@ -323,7 +326,11 @@ export default function InventoryPage() {
                 {shown.map((d) => (
                   <tr key={d.id}>
                     <td>
-                      {d.set} <span className="muted">{d.rarity} · Lv{d.level}</span>
+                      <span className="set-name">
+                        <SetIcon name={d.set} size={26} />
+                        {d.set}
+                      </span>{' '}
+                      <span className="muted">{d.rarity} · Lv{d.level}</span>
                     </td>
                     <td className="center">{d.slot}</td>
                     <td>{formatStat(d.main)}</td>
@@ -532,12 +539,13 @@ export function DiscEditor({ value, onChange }: { value: Draft; onChange: (d: Dr
       <div className="fields">
         <label className="wide">
           Set
-          <select value={value.set} onChange={(e) => set({ set: e.target.value })}>
-            {!value.set && <option value="">— pick —</option>}
-            {DISC_SETS.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          <SetPicker
+            value={value.set || null}
+            label="disc set"
+            compact
+            options={DISC_SETS.map((n) => ({ name: n, text: `2pc: ${registry.discs[setId(n)]?.twoPiece ?? ''}` }))}
+            onChange={(n) => n && set({ set: n })}
+          />
         </label>
         <label>
           Slot

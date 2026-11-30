@@ -5,6 +5,7 @@ import { useDiscs } from '../discs/store.ts'
 import { newId, usePersistentState } from '../state.ts'
 import { prepareSearch, type OptimizerOptions } from './prepare.ts'
 import type { SearchResult } from './search.ts'
+import { SetIcon } from '../ui/Pickers.tsx'
 import './optimizer.css'
 
 const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -260,7 +261,15 @@ export default function OptimizerPage() {
                 <li key={r.discIds.join()} className={i === 0 ? 'win' : ''}>
                   <div className="rank-head">
                     <span>
-                      #{i + 1} · {setsLabel(picked)}
+                      <span className="set-name">
+                        #{i + 1}
+                        {[...new Set(picked.filter(Boolean).map((d) => d!.set))]
+                          .filter((n) => picked.filter((d) => d?.set === n).length >= 2)
+                          .map((n) => (
+                            <SetIcon key={n} name={n} size={26} />
+                          ))}
+                        {setsLabel(picked)}
+                      </span>
                     </span>
                     <span className="rank-pct">{i === 0 ? 'best' : `−${fmt(100 - pct, 2)}%`}</span>
                   </div>
@@ -302,7 +311,12 @@ export default function OptimizerPage() {
                           <td className="center">{s + 1}</td>
                           {d ? (
                             <>
-                              <td>{d.set}</td>
+                              <td>
+                                <span className="set-name">
+                                  <SetIcon name={d.set} size={24} />
+                                  {d.set}
+                                </span>
+                              </td>
                               <td>{formatStat(d.main)}</td>
                               <td className="subs">
                                 {d.subs.map((x, k) => (

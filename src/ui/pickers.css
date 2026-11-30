@@ -203,3 +203,43 @@
   color: var(--accent-ink);
   border-color: var(--accent);
 }
+
+.set-tile {
+  margin: 2px 0 0;
+  padding: 6px 8px;
+}
+
+.set-tile .tile-text b {
+  font-size: 14px;
+}
+
+.set-tile.compact {
+  padding: 4px 8px;
+  width: auto;
+  margin: 0;
+}
+
+.tile-plus.set {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+
+.set-tile.compact .tile-plus.set {
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+}
+
+.pick-grid .pick-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.set-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
