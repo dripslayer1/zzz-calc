@@ -11,6 +11,8 @@ export interface AppState {
   rotation: RotationRow[]
   condValues: CondValues
   enemy: Enemy
+  /** Chosen endgame fight (Deadly Assault boss / Shiyu room) and Deadly Assault buff. */
+  fight?: { id: string; option: string | null } | null
 }
 
 let counter = 0

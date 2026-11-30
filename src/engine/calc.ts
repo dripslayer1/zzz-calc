@@ -2,6 +2,7 @@ import type { AgentConfig, AgentDef, DiscSetDef, TeamContext, WEngineDef } from 
 import { effectiveSkillLevel } from './defs.ts'
 import type {
   Buff,
+  BuffBundle,
   Build,
   Condition,
   Effect,
@@ -33,7 +34,13 @@ export interface Collected {
 const LEVEL_FACTOR = 794
 
 /** Gather every buff the team gives the main DPS (team[0]). */
-export function collectBuffs(team: AgentConfig[], reg: Registry): Collected {
+/** Buffs that come from outside the team (e.g. the chosen boss / Shiyu room). */
+export interface ExtraBundle {
+  from: string
+  bundle: BuffBundle
+}
+
+export function collectBuffs(team: AgentConfig[], reg: Registry, extra: ExtraBundle[] = []): Collected {
   const agents = team.map((c) => reg.agents[c.agentId]).filter(Boolean)
   const main = agents[0]
   const buffs: CollectedBuff[] = []
@@ -68,6 +75,20 @@ export function collectBuffs(team: AgentConfig[], reg: Registry): Collected {
       for (const n of b.notes ?? []) notes.push(`${self.name}: ${n}`)
     }
   })
+
+  for (const { from, bundle } of extra) {
+    for (const buff of bundle.buffs) {
+      if (seenBuff.has(buff.id)) continue
+      seenBuff.add(buff.id)
+      buffs.push({ ...buff, from })
+    }
+    for (const c of bundle.conditions) {
+      if (seenCond.has(c.id)) continue
+      seenCond.add(c.id)
+      conditions.push(c)
+    }
+    for (const n of bundle.notes ?? []) notes.push(`${from}: ${n}`)
+  }
 
   // Drop conditions no kept buff uses (e.g. a teammate's self-only buff).
   const used = new Set(buffs.map((b) => b.condition).filter(Boolean))

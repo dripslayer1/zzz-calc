@@ -4,6 +4,7 @@ import { DISC_SETS, SLOT_MAINS, STAT_LABEL, formatStat, type Disc, type DiscStat
 import { useDiscs } from '../discs/store.ts'
 import { newId, usePersistentState } from '../state.ts'
 import { prepareSearch, type OptimizerOptions } from './prepare.ts'
+import { fightSetup } from '../fight.ts'
 import type { SearchResult } from './search.ts'
 import { AgentIcon, EngineIcon, SetIcon } from '../ui/Pickers.tsx'
 import './optimizer.css'
@@ -48,6 +49,8 @@ export default function OptimizerPage() {
   const base = saved.base[agent.id] ?? agent.base
   const baseMissing = !base.hp || !base.atk
   const mates = app.team.slice(1).filter(Boolean).map((c) => registry.agents[c!.agentId]?.name)
+  const fightInfo = fightSetup(app).fight
+  const fightName = fightInfo ? fightInfo.fight.name + (fightInfo.option ? ` (${fightInfo.option.name})` : '') : ''
 
   // Sets you could run as a 4-piece (discs on at least 4 slots).
   const setsOwned = useMemo(() => {
@@ -136,6 +139,7 @@ export default function OptimizerPage() {
         <p className="who">
           <b>{agent.name}</b> with {engine && engine.id !== 'other' ? `${engine.name} R${cfg.refinement}` : <span className="warn-inline">no W-Engine picked</span>}
           {mates.length ? ` · team: ${mates.join(', ')}` : ''} · {app.rotation.length} rotation lines
+          {fightName ? <> · fight: <b>{fightName}</b></> : ' · no specific fight'}
         </p>
         <p className="hint">
           Change the agent, W-Engine, teammates, rotation or uptimes on the <a href="#compare">Build Comparer</a> tab.

@@ -1,0 +1,139 @@
+.fight-panel {
+  margin-bottom: 16px;
+}
+
+.fight-modes {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1200px) {
+  .fight-modes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fight-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fight-group-title {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute-2);
+}
+
+.fight-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.fight-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 500;
+  height: 100%;
+}
+
+.fight-card:hover {
+  border-color: var(--lilac);
+  box-shadow: none !important;
+}
+
+.fight-card.on {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, rgb(212 255 58 / 8%), transparent 70px), var(--panel-2);
+}
+
+.fight-card b {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.fight-card small {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.fight-card.custom {
+  margin-top: 20px;
+}
+
+.fight-mode {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute-2);
+}
+
+.fight-els {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.el-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.el-chip.resist {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.el-wind {
+  color: #6be3a8;
+}
+
+.el-lumiflux {
+  color: #ffd36b;
+}
+
+.fight-detail {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fight-res {
+  margin: 0;
+  font-weight: 600;
+}
+
+.fight-res.good {
+  color: var(--accent);
+}
+
+.fight-res.bad {
+  color: var(--warn);
+}
+
+.fight-card.buff {
+  min-height: 96px;
+}

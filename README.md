@@ -62,6 +62,14 @@ the team, W-Engine, rotation and buff uptimes set on the Build Comparer tab.
 
 Kit numbers come from Prydwen (read 2026-11-28).
 
+## Fight (Deadly Assault / Shiyu Defense)
+
+At the top of the Build Comparer, pick the current Deadly Assault boss (and which Deadly Assault buff you take) or a Shiyu Defense room.
+The fight sets the enemy RES for your main DPS's element (weakness −20%, resistance +20%) and adds the boss mechanics and buffs
+(e.g. Overheat stacks, Dissonant uptime) to the uptimes and "Buffs counted". The Optimizer uses the same fight.
+Data lives in `src/data/fights.ts` (from Game8); update it when Deadly Assault or Shiyu rotates.
+Not modelled: Anomaly / Sharp damage, Shiyu Frontier 1–4 effects.
+
 ## How the maths works
 
 - **In-combat HP / ATK:** stat-screen value × (1 + combat %) + flat. Sheer Force is the stat-screen

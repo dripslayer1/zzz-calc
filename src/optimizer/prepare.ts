@@ -2,6 +2,7 @@
 // plain data for the search worker. Runs on the main thread because the agent
 // kits are functions.
 import { registry } from '../data/index.ts'
+import { fightSetup } from '../fight.ts'
 import { collectBuffs, type CondValues } from '../engine/calc.ts'
 import type { AgentConfig } from '../engine/defs.ts'
 import type { Enemy, RotationRow } from '../engine/types.ts'
@@ -16,6 +17,7 @@ export interface TeamState {
   rotation: RotationRow[]
   condValues: CondValues
   enemy: Enemy
+  fight?: { id: string; option: string | null } | null
 }
 
 export interface OptimizerOptions {
@@ -52,9 +54,10 @@ export function prepareSearch(state: TeamState, discs: Disc[], opt: OptimizerOpt
 
   // One model per possible active 4-piece set, so the search can switch them.
   const models: Record<string, FastModel> = {}
+  const fs = fightSetup(state)
   const makeModel = (set: string) => {
-    const col = collectBuffs(teamWithFour(state, set), registry)
-    models[set] = buildModel(agent, { ...cfg, disc4: set ? setId(set) : null }, state.rotation, col, state.condValues, state.enemy)
+    const col = collectBuffs(teamWithFour(state, set), registry, fs.extra)
+    models[set] = buildModel(agent, { ...cfg, disc4: set ? setId(set) : null }, state.rotation, col, state.condValues, fs.enemy)
   }
   makeModel('')
   const sets = [...new Set(discs.map((d) => d.set))]

@@ -1,0 +1,203 @@
+// Current endgame fights: Deadly Assault bosses and Shiyu Defense Critical Node
+// (Frontier 5) rooms, with their buffs and weaknesses.
+// Source: Game8 Deadly Assault + Critical Node guides, read 2026-11-30.
+// Update every reset (Deadly Assault every other Friday, Shiyu on the 1st / 16th).
+import type { AgentDef } from '../engine/defs.ts'
+import type { Buff, Condition, Element, Specialty } from '../engine/types.ts'
+import { COND } from './conditions.ts'
+
+export interface FightOption {
+  id: string
+  name: string
+  text: string
+  buffs: (main: AgentDef) => Buff[]
+}
+
+export interface Fight {
+  id: string
+  mode: 'Deadly Assault' | 'Shiyu Defense'
+  name: string
+  where: string
+  until: string
+  weak: Element[]
+  resist: Element[]
+  /** Enemy mechanics that change damage. */
+  buffs: (main: AgentDef) => Buff[]
+  conditions?: Condition[]
+  /** Pick-one buffs (Deadly Assault). */
+  options?: FightOption[]
+  /** Mechanics the calculator does not model. */
+  notes: string[]
+}
+
+const up = (id: string, label: string, def: number): Condition => ({ id, label, kind: 'uptime', default: def })
+const stk = (id: string, label: string, max: number, def: number): Condition => ({ id, label, kind: 'stacks', max, default: def })
+
+const forSpecialty = (main: AgentDef, s: Specialty, buffs: Buff[]) => (main.specialty === s ? buffs : [])
+
+/** Deadly Assault: pick one of three buffs before the fight. */
+const DA_BUFFS: FightOption[] = [
+  {
+    id: 'sweeping-frost',
+    name: 'Sweeping Frost',
+    text: "Wind DMG +30% and ignore 30% Wind RES. Attack agents: CRIT DMG +40%, Basic Attack DMG +50%.",
+    buffs: (main) => [
+      { id: 'da.frost.wind', source: 'Sweeping Frost', name: 'Wind DMG +30%', target: 'team', onlyElement: 'Wind', effects: [{ stat: 'dmg', value: 30 }] },
+      { id: 'da.frost.res', source: 'Sweeping Frost', name: 'Ignore 30% Wind RES', target: 'team', onlyElement: 'Wind', effects: [{ stat: 'resIgnore', value: 30 }] },
+      ...forSpecialty(main, 'Attack', [
+        { id: 'da.frost.cd', source: 'Sweeping Frost', name: 'Attack agent CRIT DMG +40%', target: 'team', effects: [{ stat: 'critDmg', value: 40 }] },
+        { id: 'da.frost.basic', source: 'Sweeping Frost', name: 'Attack agent Basic Attack DMG +50%', target: 'team', skillTypes: ['basic'], effects: [{ stat: 'dmg', value: 50 }] },
+      ]),
+    ],
+  },
+  {
+    id: 'surging-thunder',
+    name: 'Surging Thunder',
+    text: 'DEF +10%, Sharp DMG +15%. After EX Special, Special or Ultimate: Electric and Wind DMG +20% for 15s.',
+    buffs: () => [
+      { id: 'da.thunder.elec', source: 'Surging Thunder', name: 'Electric DMG +20% after EX / Special / Ult', target: 'team', onlyElement: 'Electric', condition: 'da.thunder', effects: [{ stat: 'dmg', value: 20 }] },
+      { id: 'da.thunder.wind', source: 'Surging Thunder', name: 'Wind DMG +20% after EX / Special / Ult', target: 'team', onlyElement: 'Wind', condition: 'da.thunder', effects: [{ stat: 'dmg', value: 20 }] },
+    ],
+  },
+  {
+    id: 'spirit-zenith',
+    name: 'Spirit Zenith',
+    text: 'Anomaly agents ATK +10%, Fire / Wind Anomaly Buildup +10%. Anomaly crits: squad Energy, Anomaly DMG +20%.',
+    buffs: (main) =>
+      forSpecialty(main, 'Anomaly', [
+        { id: 'da.zenith.atk', source: 'Spirit Zenith', name: 'Anomaly agent ATK +10%', target: 'team', effects: [{ stat: 'atkPct', value: 10 }] },
+      ]),
+  },
+]
+
+const DA_UNTIL = 'Nov 20 – Dec 7, 2026'
+const SHIYU_UNTIL = 'until Dec 11, 2026'
+
+export const FIGHTS: Fight[] = [
+  {
+    id: 'da-infernal-revenant',
+    mode: 'Deadly Assault',
+    name: 'Infernal Revenant',
+    where: 'Boss 1',
+    until: DA_UNTIL,
+    weak: ['Wind', 'Ice'],
+    resist: ['Physical'],
+    conditions: [stk('fight.overheat', 'Overheat stacks on the boss (Chain Parry / Defensive Assists)', 3, 2)],
+    buffs: () => [
+      { id: 'fight.overheat', source: 'Overheat', name: 'Squad CRIT DMG +25% per stack', target: 'team', condition: 'fight.overheat', effects: [{ stat: 'critDmg', value: 25 }] },
+    ],
+    options: DA_BUFFS,
+    notes: ['In its Infernal state it takes 30% less Attribute Anomaly DMG (Anomaly DMG is not modelled).'],
+  },
+  {
+    id: 'da-kusarikku',
+    mode: 'Deadly Assault',
+    name: 'Kusarikku',
+    where: 'Boss 2 · Armorer stage',
+    until: DA_UNTIL,
+    weak: ['Fire', 'Electric'],
+    resist: ['Ice'],
+    buffs: () => [],
+    options: DA_BUFFS,
+    notes: ['Takes 40% less Attribute Anomaly DMG; Exposed raises Laceration DMG taken (neither is modelled).'],
+  },
+  {
+    id: 'da-scorched-horizon',
+    mode: 'Deadly Assault',
+    name: 'Phaethon of the Scorched Horizon',
+    where: 'Boss 3 · Anomaly stage',
+    until: DA_UNTIL,
+    weak: ['Ice', 'Wind'],
+    resist: ['Physical'],
+    conditions: [stk('fight.intoflames', 'Into Flames stacks left on the boss (each Anomaly removes one)', 5, 1)],
+    buffs: () => [
+      { id: 'fight.intoflames', source: 'Into Flames', name: 'CRIT DMG taken −25% per stack', target: 'team', condition: 'fight.intoflames', effects: [{ stat: 'critDmg', value: -25 }] },
+    ],
+    options: DA_BUFFS,
+    notes: ['Into Flames also raises the boss\'s own DMG; Abloom DMG taken rises as stacks are removed (Abloom not modelled).'],
+  },
+  {
+    id: 'da-girtablullu',
+    mode: 'Deadly Assault',
+    name: 'Integrated Girtablullu',
+    where: 'Adversity Mode',
+    until: DA_UNTIL,
+    weak: ['Wind', 'Fire'],
+    resist: [],
+    conditions: [up('fight.dissonant', 'Boss in the Dissonant state (10s after 10 Dissonance)', 0.4)],
+    buffs: () => [
+      { id: 'fight.dissonant', source: 'Dissonant state', name: 'CRIT DMG +120% against the boss', target: 'team', condition: 'fight.dissonant', effects: [{ stat: 'critDmg', value: 120 }] },
+    ],
+    options: DA_BUFFS,
+    notes: ['Dissonant also raises Anomaly (+20%), Sharp (+65%) and Laceration (+25%) DMG taken (not modelled).'],
+  },
+  {
+    id: 'shiyu-f5-room1',
+    mode: 'Shiyu Defense',
+    name: 'Airspace Sentinel',
+    where: 'Critical Node · Frontier 5 · Room 1',
+    until: SHIYU_UNTIL,
+    weak: ['Ice', 'Wind'],
+    resist: [],
+    conditions: [up('fight.shiyu.ex', 'Used an EX Special in the last 15s', 0.85)],
+    buffs: (main) => [
+      ...forSpecialty(main, 'Attack', [
+        { id: 'shiyu.r1.wind', source: 'Room 1 effect', name: 'Attack agent Wind DMG +30%', target: 'team', onlyElement: 'Wind', effects: [{ stat: 'dmg', value: 30 }] },
+        { id: 'shiyu.r1.cd', source: 'Room 1 effect', name: 'Attack agent CRIT DMG +40%', target: 'team', effects: [{ stat: 'critDmg', value: 40 }] },
+      ]),
+      { id: 'shiyu.r1.res', source: 'Room 1 effect', name: 'Ignore 20% Wind RES after EX Special', target: 'team', onlyElement: 'Wind', condition: 'fight.shiyu.ex', effects: [{ stat: 'resIgnore', value: 20 }] },
+    ],
+    notes: ['Also: Miasmic Frenzied Maniac, Miasmic Trinox. Weaknesses are the stage\'s recommended attributes.'],
+  },
+  {
+    id: 'shiyu-f5-room2',
+    mode: 'Shiyu Defense',
+    name: 'Mushussu',
+    where: 'Critical Node · Frontier 5 · Room 2',
+    until: SHIYU_UNTIL,
+    weak: ['Physical', 'Fire'],
+    resist: [],
+    buffs: () => [
+      { id: 'shiyu.r2.fire', source: 'Room 2 effect', name: 'Ignore 10% Fire RES', target: 'team', onlyElement: 'Fire', effects: [{ stat: 'resIgnore', value: 10 }] },
+      { id: 'shiyu.r2.elec', source: 'Room 2 effect', name: 'Ignore 10% Electric RES', target: 'team', onlyElement: 'Electric', effects: [{ stat: 'resIgnore', value: 10 }] },
+    ],
+    notes: ['Also: Miasmic Defector. Armorer DEF / Sharp DMG bonus is not modelled. Weaknesses are the recommended attributes.'],
+  },
+  {
+    id: 'shiyu-f5-room3',
+    mode: 'Shiyu Defense',
+    name: 'Haytor',
+    where: 'Critical Node · Frontier 5 · Room 3',
+    until: SHIYU_UNTIL,
+    weak: ['Fire', 'Ice'],
+    resist: [],
+    conditions: [COND.etherVeil],
+    buffs: () => [
+      { id: 'shiyu.r3.atk', source: 'Room 3 effect', name: 'ATK +15% in Ether Veil', target: 'team', condition: COND.etherVeil.id, effects: [{ stat: 'atkPct', value: 15 }] },
+      { id: 'shiyu.r3.res', source: 'Room 3 effect', name: 'Ignore 20% Ether RES in Ether Veil', target: 'team', onlyElement: 'Ether', condition: COND.etherVeil.id, effects: [{ stat: 'resIgnore', value: 20 }] },
+    ],
+    notes: ['Also: Vicious Striker, Greedy Ranger, Ruthless Fiend. Anomaly Proficiency +30 is not modelled. Weaknesses are the recommended attributes.'],
+  },
+]
+
+export const FIGHT_BY_ID = Object.fromEntries(FIGHTS.map((f) => [f.id, f]))
+
+/** Condition used by the Surging Thunder choice. */
+const THUNDER_COND = up('da.thunder', 'Surging Thunder: EX / Special / Ultimate in the last 15s', 0.85)
+
+/** Buffs and conditions for the chosen fight (and Deadly Assault buff choice) for this main DPS. */
+export function fightBundle(fightId: string | null | undefined, optionId: string | null | undefined, main: AgentDef) {
+  const f = fightId ? FIGHT_BY_ID[fightId] : undefined
+  if (!f) return null
+  const opt = f.options?.find((o) => o.id === optionId)
+  const buffs = [...f.buffs(main), ...(opt ? opt.buffs(main) : [])]
+  const conditions = [...(f.conditions ?? []), ...(opt?.id === 'surging-thunder' ? [THUNDER_COND] : [])]
+  return { fight: f, option: opt, bundle: { buffs, conditions, notes: f.notes } }
+}
+
+/** Enemy RES to the main DPS's element: weakness −20%, resistance +20%. */
+export function fightRes(f: Fight, element: string) {
+  if (f.weak.includes(element)) return -20
+  if (f.resist.includes(element)) return 20
+  return 0
+}

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import InventoryPage from './discs/InventoryPage.tsx'
 import TeamsPage from './teams/TeamsPage.tsx'
 import { AgentPicker, EnginePicker, SetPicker } from './ui/Pickers.tsx'
+import { FightSection } from './ui/FightSection.tsx'
+import { fightSetup } from './fight.ts'
 import { setId } from './optimizer/sets.ts'
 import OptimizerPage from './optimizer/OptimizerPage.tsx'
 import { allAgents, allEngines, mainAgents, registry } from './data/index.ts'
@@ -36,21 +38,21 @@ function ComparerPage() {
   const update = (fn: (s: AppState) => AppState) => setState((s) => fn(structuredClone(s)))
 
   const main = registry.agents[state.team[0].agentId]
+  const fs = useMemo(() => fightSetup(state), [state])
   const col = useMemo(
-    () => collectBuffs(state.team.filter((c): c is AgentConfig => !!c), registry),
-    [state.team],
+    () => collectBuffs(state.team.filter((c): c is AgentConfig => !!c), registry, fs.extra),
+    [state.team, fs],
   )
   const ranked = useMemo(
-    () =>
-      rankBuilds(main, state.team[0], state.builds, state.rotation, col, state.condValues, state.enemy),
-    [main, state, col],
+    () => rankBuilds(main, state.team[0], state.builds, state.rotation, col, state.condValues, fs.enemy),
+    [main, state, col, fs],
   )
   const robust = useMemo(
     () =>
       state.builds.length > 1
-        ? robustness(main, state.team[0], state.builds, state.rotation, col, state.condValues, state.enemy)
+        ? robustness(main, state.team[0], state.builds, state.rotation, col, state.condValues, fs.enemy)
         : null,
-    [main, state, col],
+    [main, state, col, fs],
   )
 
   return (
@@ -65,6 +67,8 @@ function ComparerPage() {
         </div>
       </header>
 
+      <FightSection state={state} update={update} element={main.element} />
+
       <TeamSection state={state} update={update} />
 
       <div className="layout">
@@ -77,7 +81,7 @@ function ComparerPage() {
             onChange={(id, v) => update((s) => ({ ...s, condValues: { ...s.condValues, [id]: v } }))}
             onReset={() => update((s) => ({ ...s, condValues: {} }))}
           />
-          <EnemySection enemy={state.enemy} isRupture={!!main.sheer} update={update} />
+          <EnemySection enemy={fs.enemy} isRupture={!!main.sheer} resFromFight={!!fs.fight} update={update} />
         </main>
 
         <aside className="col side">
@@ -616,7 +620,17 @@ function CondSlider({ c, value, onChange }: { c: Condition; value: number; onCha
 
 /* ---------------- Enemy ---------------- */
 
-function EnemySection({ enemy, isRupture, update }: { enemy: Enemy; isRupture: boolean; update: Updater }) {
+function EnemySection({
+  enemy,
+  isRupture,
+  resFromFight,
+  update,
+}: {
+  enemy: Enemy
+  isRupture: boolean
+  resFromFight: boolean
+  update: Updater
+}) {
   const set = (patch: Partial<Enemy>) => update((s) => ({ ...s, enemy: { ...s.enemy, ...patch } }))
   return (
     <section className="panel">
@@ -624,8 +638,8 @@ function EnemySection({ enemy, isRupture, update }: { enemy: Enemy; isRupture: b
       <div className="fields">
         <label>
           RES to your element %
-          <input type="number" value={enemy.res} onChange={(e) => set({ res: +e.target.value })} />
-          <small>0 normal, −20 weak, 20 resistant</small>
+          <input type="number" value={enemy.res} disabled={resFromFight} onChange={(e) => set({ res: +e.target.value })} />
+          <small>{resFromFight ? 'Set by the chosen fight' : '0 normal, −20 weak, 20 resistant'}</small>
         </label>
         <label>
           Stun multiplier %
