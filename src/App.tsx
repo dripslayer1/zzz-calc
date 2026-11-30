@@ -11,13 +11,14 @@ import {
   buffEffects,
   collectBuffs,
   conditionValue,
+  DEFAULT_DISORDER_SECONDS,
   multiplierAt,
   rankBuilds,
   robustness,
   type Collected,
   type CondValues,
 } from './engine/calc.ts'
-import type { AgentConfig } from './engine/defs.ts'
+import type { AgentConfig, AgentDef } from './engine/defs.ts'
 import type { Build, Condition, Enemy, RotationRow, StatScreen } from './engine/types.ts'
 import {
   agentConfig,
@@ -73,7 +74,14 @@ function ComparerPage() {
 
       <div className="layout">
         <main className="col">
-          <BuildsSection state={state} update={update} isRupture={!!main.sheer} element={main.element} />
+          <BuildsSection
+            state={state}
+            update={update}
+            isRupture={!!main.sheer}
+            isSharp={!!main.sharp}
+            showAp={main.specialty === 'Anomaly' || hasAnomalyRows(state, main)}
+            element={main.element}
+          />
           <RotationSection state={state} update={update} />
           <ConditionsSection
             col={col}
@@ -85,7 +93,13 @@ function ComparerPage() {
         </main>
 
         <aside className="col side">
-          <ResultsPanel ranked={ranked} robust={robust} isRupture={!!main.sheer} />
+          <ResultsPanel
+            ranked={ranked}
+            robust={robust}
+            isRupture={!!main.sheer}
+            isSharp={!!main.sharp}
+            showAp={main.specialty === 'Anomaly' || hasAnomalyRows(state, main)}
+          />
           <BuffList col={col} values={state.condValues} element={main.element} rupture={!!main.sheer} />
         </aside>
       </div>
@@ -338,28 +352,65 @@ function AgentCard({
 
 /* ---------------- Builds ---------------- */
 
-const STAT_ROWS: { key: keyof StatScreen; label: string; rupture?: boolean; std?: boolean; hint?: string }[] = [
+type StatRow = {
+  key: keyof StatScreen
+  label: string
+  rupture?: boolean
+  std?: boolean
+  sharp?: boolean
+  noSharp?: boolean
+  anomaly?: boolean
+  hint?: string
+}
+
+const STAT_ROWS: StatRow[] = [
   { key: 'hp', label: 'HP' },
   { key: 'atk', label: 'ATK' },
+  { key: 'def', label: 'DEF', sharp: true, hint: 'Sharp DMG scales on DEF' },
   { key: 'critRate', label: 'CRIT Rate %' },
-  { key: 'critDmg', label: 'CRIT DMG %' },
+  { key: 'critDmg', label: 'CRIT DMG %', noSharp: true },
   { key: 'sheerForce', label: 'Sheer Force', rupture: true },
+  { key: 'ap', label: 'Anomaly Proficiency', anomaly: true, hint: 'For Anomaly and Disorder hits' },
   { key: 'attrDmg', label: 'Attribute DMG %', hint: 'Disc 5 main stat, not on the stat overview' },
   { key: 'penRatio', label: 'PEN Ratio %', std: true },
 ]
+
+/** True when the rotation has Anomaly or Disorder lines. */
+function hasAnomalyRows(state: AppState, agent: AgentDef) {
+  return state.rotation.some((r) => {
+    const skill = agent.skills.find((s) => s.id === r.skillId)
+    return r.count > 0 && (skill?.type === 'anomaly' || skill?.type === 'disorder')
+  })
+}
 
 function BuildsSection({
   state,
   update,
   isRupture,
+  isSharp,
+  showAp,
   element,
 }: {
   state: AppState
   update: Updater
   isRupture: boolean
+  isSharp: boolean
+  showAp: boolean
   element: string
 }) {
-  const rows = STAT_ROWS.filter((r) => (r.rupture ? isRupture : r.std ? !isRupture : true))
+  const rows = STAT_ROWS.filter((r) =>
+    r.rupture
+      ? isRupture
+      : r.std
+        ? !isRupture || showAp
+        : r.sharp
+          ? isSharp
+          : r.noSharp
+            ? !isSharp
+            : r.anomaly
+              ? showAp
+              : true,
+  )
   const setStat = (id: string, key: keyof StatScreen, v: number) =>
     update((s) => ({
       ...s,
@@ -420,7 +471,7 @@ function BuildsSection({
                     <input
                       type="number"
                       step="any"
-                      value={b.stats[r.key]}
+                      value={b.stats[r.key] ?? 0}
                       onChange={(e) => setStat(b.id, r.key, +e.target.value)}
                     />
                   </td>
@@ -493,7 +544,8 @@ function RotationSection({ state, update }: { state: AppState; update: Updater }
       </div>
       <p className="hint">
         The hits in one fight cycle and how often each happens. The default is a starting guess; set it
-        to how you actually play.
+        to how you actually play. Anomaly and Disorder are at the bottom of the list: add how many your main DPS
+        triggers per cycle.
       </p>
       <div className="table-wrap">
         <table className="rotation">
@@ -508,7 +560,7 @@ function RotationSection({ state, update }: { state: AppState; update: Updater }
           </thead>
           <tbody>
             {state.rotation.map((r) => {
-              const m = multiplierAt(agent, cfg, r.skillId, r.multName)
+              const m = multiplierAt(agent, cfg, r.skillId, r.multName, r.seconds)
               return (
                 <tr key={r.id}>
                   <td>
@@ -525,6 +577,20 @@ function RotationSection({ state, update }: { state: AppState; update: Updater }
                         </option>
                       ))}
                     </select>
+                    {m?.mult.disorder && (
+                      <label className="disorder-sec" title="Seconds between the old anomaly being applied and the Disorder">
+                        <input
+                          type="number"
+                          min={0}
+                          max={10}
+                          step={0.5}
+                          className="small"
+                          value={r.seconds ?? DEFAULT_DISORDER_SECONDS}
+                          onChange={(e) => setRow(r.id, { seconds: Math.min(10, Math.max(0, +e.target.value)) })}
+                        />
+                        s after the old anomaly
+                      </label>
+                    )}
                   </td>
                   <td className="num">{m ? `${fmt(m.value, 1)}%` : '—'}</td>
                   <td>
@@ -664,10 +730,14 @@ function ResultsPanel({
   ranked,
   robust,
   isRupture,
+  isSharp,
+  showAp,
 }: {
   ranked: ReturnType<typeof rankBuilds>
   robust: ReturnType<typeof robustness> | null
   isRupture: boolean
+  isSharp: boolean
+  showAp: boolean
 }) {
   if (!ranked.length) return <section className="panel results">Add a build to compare.</section>
   if (ranked.every((r) => !r.build.stats.hp && !r.build.stats.atk))
@@ -716,6 +786,10 @@ function ResultsPanel({
                   <span>
                     {fmt(s.sheerForce)} <em>Sheer</em>
                   </span>
+                ) : isSharp ? (
+                  <span>
+                    {fmt(s.def)} <em>DEF</em>
+                  </span>
                 ) : (
                   <span>
                     {fmt(s.atk)} <em>ATK</em>
@@ -727,9 +801,16 @@ function ResultsPanel({
                 >
                   {fmt(s.critRate, 1)}% <em>CR</em>
                 </span>
-                <span>
-                  {fmt(s.critDmg, 1)}% <em>CD</em>
-                </span>
+                {!isSharp && (
+                  <span>
+                    {fmt(s.critDmg, 1)}% <em>CD</em>
+                  </span>
+                )}
+                {showAp && (
+                  <span>
+                    {fmt(s.ap)} <em>AP</em>
+                  </span>
+                )}
               </div>
             </li>
           )

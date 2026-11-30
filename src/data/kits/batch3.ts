@@ -103,8 +103,20 @@ export const batch3: Record<string, KitSpec> = {
   },
 
   phoenix: {
+    inputs: [{ key: 'am', label: 'Phoenix Anomaly Mastery (stat screen)', default: 200, help: 'Above 155, Sear CRIT Rate +0.7% per point (max at 255).' }],
     buffs: [
       { id: 'phoenix.m2', src: 'M2', name: 'DMG +30% vs Sear', target: 'self', ms: 2, effects: [fx('dmg', 30)] },
+      { id: 'phoenix.core.ap', src: 'Core Passive', name: 'Anomaly Proficiency', target: 'self',
+        effects: (_v, c) => [fx('ap', core(c, [43, 50, 57, 64, 71, 78, 85]))] },
+      { id: 'phoenix.core.sear', src: 'Core Passive: Sear', name: 'Anomaly DMG can crit (Sear)', target: 'team', skillTypes: ['anomaly'],
+        cond: up('phoenix.sear', 'Enemy in Sear (20s after any Anomaly DMG)', 0.95),
+        effects: (v, c) => {
+          const cr = Math.min(100, 30 + Math.max(0, input(c, 'am', 200) - 155) * 0.7)
+          const aa = squadHas(c, { specialty: ['Anomaly'], sameFaction: true }) ? 15 : 0
+          const cd = core(c, [12.5, 14.6, 16.7, 18.8, 20.8, 22.9, 25]) + aa + (c.selfConfig.mindscape >= 2 ? 25 : 0)
+          return [fx('anomalyCritRate', cr * v), fx('anomalyCritDmg', cd)]
+        },
+        note: 'Krampus Ace (+15% CRIT DMG) is counted when the squad has another Anomaly or Krampus agent.' },
       { id: 'phoenix.m6', src: 'M6', name: 'Ignore 15% All-Attribute RES', target: 'self', ms: 6, effects: [fx('resIgnore', 15)] },
     ],
   },
@@ -118,7 +130,13 @@ export const batch3: Record<string, KitSpec> = {
     ],
   },
 
-  promeia: { buffs: [] },
+  promeia: {
+    buffs: [
+      { id: 'promeia.m2', src: 'M2', name: 'Anomaly Proficiency +40', target: 'self', ms: 2, effects: [fx('ap', 40)] },
+      { id: 'promeia.m6', src: 'M6', name: 'Anomaly / Disorder DMG ignore 15% All-Attribute RES', target: 'self', ms: 6,
+        skillTypes: ['anomaly', 'disorder'], effects: [fx('resIgnore', 15)] },
+    ],
+  },
 
   pulchra: {
     buffs: [
@@ -174,6 +192,12 @@ export const batch3: Record<string, KitSpec> = {
       { id: 'remielle.phase', src: 'Special Attack: Phase Flow', name: 'Squad DMG', target: 'team',
         cond: up('remielle.phase', 'Remielle Phase Flow (60s)', 0.8),
         effects: (v, c) => [fx('dmg', atLevel(1.5, 1.5, lvl(c, 'special')) * v)] },
+      { id: 'remielle.phase.anomaly', src: 'Additional Ability', name: 'Other squad members: Attribute Anomaly DMG +10% (Phase Flow)', target: 'team',
+        skillTypes: ['anomaly'], needs: (c) => !c.isMain && squadHas(c, { specialty: ['Anomaly'], sameFaction: true }),
+        cond: up('remielle.phase', 'Remielle Phase Flow (60s)', 0.8), effects: [fx('anomalyDmg', 10)] },
+      { id: 'remielle.m2', src: 'M2', name: 'Anomaly agents: Anomaly DMG ignores 15% DEF (Prismatic)', target: 'team', ms: 2,
+        skillTypes: ['anomaly'], needs: (c) => c.main.specialty === 'Anomaly',
+        cond: up('remielle.prismatic', 'Prismatic on the enemy (+8s after)', 0.8), effects: [fx('defShred', 15)] },
     ],
   },
 

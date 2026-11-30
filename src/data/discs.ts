@@ -468,9 +468,13 @@ const list: DiscSetDef[] = [
     fourPiece: 'Basic Attack hits: Anomaly Proficiency +36. While an enemy is Stunned: DMG +25% for 18s.',
     fourBuffs: () => {
       const st = { id: 'aria.stun', label: 'Shining Aria: an enemy was Stunned in the last 18s', kind: 'uptime' as const, default: 0.6 }
+      const ap = { id: 'aria.ap', label: 'Shining Aria: a Basic Attack hit in the last 8s', kind: 'uptime' as const, default: 0.8 }
       return {
-        conditions: [st],
-        buffs: [{ id: 'shiningaria', source: 'Shining Aria 4pc', name: 'DMG +25% (after a Stun)', target: 'self', condition: st.id, effects: [{ stat: 'dmg', value: 25 }] }],
+        conditions: [st, ap],
+        buffs: [
+          { id: 'shiningaria', source: 'Shining Aria 4pc', name: 'DMG +25% (after a Stun)', target: 'self', condition: st.id, effects: [{ stat: 'dmg', value: 25 }] },
+          { id: 'shiningaria.ap', source: 'Shining Aria 4pc', name: 'Anomaly Proficiency +36 (after a Basic Attack)', target: 'self', condition: ap.id, effects: [{ stat: 'ap', value: 36 }] },
+        ],
       }
     },
   },
@@ -481,9 +485,13 @@ const list: DiscSetDef[] = [
     fourPiece: 'Any squad EX Special: Anomaly Proficiency +45; if another agent used it, Ether DMG +25%.',
     fourBuffs: () => {
       const st = { id: 'phaethon', label: "Phaethon's Melody: a teammate used an EX Special (8s)", kind: 'uptime' as const, default: 0.5 }
+      const ap = { id: 'phaethon.ap', label: "Phaethon's Melody: any squad EX Special in the last 8s", kind: 'uptime' as const, default: 0.8 }
       return {
-        conditions: [st],
-        buffs: [{ id: 'phaethon', source: "Phaethon's Melody 4pc", name: 'Ether DMG +25%', target: 'self', onlyElement: 'Ether', condition: st.id, effects: [{ stat: 'dmg', value: 25 }] }],
+        conditions: [st, ap],
+        buffs: [
+          { id: 'phaethon', source: "Phaethon's Melody 4pc", name: 'Ether DMG +25%', target: 'self', onlyElement: 'Ether', condition: st.id, effects: [{ stat: 'dmg', value: 25 }] },
+          { id: 'phaethon.ap', source: "Phaethon's Melody 4pc", name: 'Anomaly Proficiency +45 (any squad EX Special, 8s)', target: 'self', condition: ap.id, effects: [{ stat: 'ap', value: 45 }] },
+        ],
       }
     },
   },
@@ -529,11 +537,59 @@ const list: DiscSetDef[] = [
           })()
         : { buffs: [], conditions: [], notes: ['Bunny in Wonderland 4pc only works on a Defense agent.'] },
   },
-  { id: 'feathered-fate', name: 'Feathered Fate', twoPiece: 'Anomaly Proficiency +30', fourPiece: 'Anomaly Proficiency and Lumiflux Anomaly DMG (not modelled).' },
+  {
+    id: 'feathered-fate',
+    name: 'Feathered Fate',
+    twoPiece: 'Anomaly Proficiency +30',
+    fourPiece: 'On entering the field: Anomaly Proficiency +50; Lumiflux agents also Attribute Anomaly DMG +15% (15s, kept off-field).',
+    fourBuffs: () => {
+      const st = { id: 'feathered', label: 'Feathered Fate buff (15s after entering the field)', kind: 'uptime' as const, default: 0.9 }
+      return {
+        conditions: [st],
+        buffs: [
+          { id: 'feathered.ap', source: 'Feathered Fate 4pc', name: 'Anomaly Proficiency +50', target: 'self', condition: st.id, effects: [{ stat: 'ap', value: 50 }] },
+          { id: 'feathered.lumi', source: 'Feathered Fate 4pc', name: 'Lumiflux Attribute Anomaly DMG +15%', target: 'self', onlyElement: 'Lumiflux', skillTypes: ['anomaly'], condition: st.id, effects: [{ stat: 'anomalyDmg', value: 15 }] },
+        ],
+      }
+    },
+  },
   { id: 'freedom-blues', name: 'Freedom Blues', twoPiece: 'Anomaly Proficiency +30', fourPiece: 'Lowers enemy Anomaly Buildup RES (not modelled).' },
-  { id: 'notes-from-the-chained', name: 'Notes From the Chained', twoPiece: 'Ice DMG +10%', fourPiece: 'Anomaly Proficiency and Anomaly / Disorder DMG (not modelled).' },
+  {
+    id: 'notes-from-the-chained',
+    name: 'Notes From the Chained',
+    twoPiece: 'Ice DMG +10%',
+    fourPiece: 'After Abloom: Anomaly Proficiency +48 (30s). After a Freeze: Attribute Anomaly DMG and Disorder DMG +16% (30s).',
+    fourBuffs: () => {
+      const ab = { id: 'notes.abloom', label: 'Notes From the Chained: triggered Abloom (30s)', kind: 'uptime' as const, default: 0.5 }
+      const fr = { id: 'notes.freeze', label: 'Notes From the Chained: triggered a Freeze (30s)', kind: 'uptime' as const, default: 0.8 }
+      return {
+        conditions: [ab, fr],
+        buffs: [
+          { id: 'notes.ap', source: 'Notes From the Chained 4pc', name: 'Anomaly Proficiency +48 (after Abloom)', target: 'self', condition: ab.id, effects: [{ stat: 'ap', value: 48 }] },
+          { id: 'notes.dmg', source: 'Notes From the Chained 4pc', name: 'Anomaly / Disorder DMG +16% (after Freeze)', target: 'self', skillTypes: ['anomaly', 'disorder'], condition: fr.id,
+            effects: [{ stat: 'anomalyDmg', value: 16 }, { stat: 'disorderDmg', value: 16 }] },
+        ],
+      }
+    },
+  },
   { id: 'soul-rock', name: 'Soul Rock', twoPiece: 'DEF +16%', fourPiece: 'Less damage taken (no damage buff).' },
-  { id: 'wuthering-salon', name: 'Wuthering Salon', twoPiece: 'Wind DMG +10%', fourPiece: 'Anomaly Proficiency and Windswept DMG (not modelled).' },
+  {
+    id: 'wuthering-salon',
+    name: 'Wuthering Salon',
+    twoPiece: 'Wind DMG +10%',
+    fourPiece: 'EX Special: Anomaly Proficiency +25 per stack (max 2, 40s). After triggering Windswept: DMG +18% (40s).',
+    fourBuffs: () => {
+      const st = { id: 'salon.stacks', label: 'Wuthering Salon AP stacks', kind: 'stacks' as const, max: 2, default: 2 }
+      const ws = { id: 'salon.windswept', label: 'Wuthering Salon: triggered Windswept (40s)', kind: 'uptime' as const, default: 0.8 }
+      return {
+        conditions: [st, ws],
+        buffs: [
+          { id: 'salon.ap', source: 'Wuthering Salon 4pc', name: 'Anomaly Proficiency +25 per stack', target: 'self', condition: st.id, effects: [{ stat: 'ap', value: 25 }] },
+          { id: 'salon.dmg', source: 'Wuthering Salon 4pc', name: 'DMG +18% (after Windswept)', target: 'self', condition: ws.id, effects: [{ stat: 'dmg', value: 18 }] },
+        ],
+      }
+    },
+  },
 ]
 
 export const discs: Record<string, DiscSetDef> = Object.fromEntries(list.map((d) => [d.id, d]))

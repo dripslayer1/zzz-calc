@@ -70,6 +70,15 @@ The fight sets the enemy RES for your main DPS's element (weakness −20%, resis
 Data lives in `src/data/fights.ts` (from Game8); update it when Deadly Assault or Shiyu rotates.
 Not modelled: Anomaly / Sharp damage, Shiyu Frontier 1–4 effects.
 
+## Anomaly, Disorder and Sharp damage
+
+Every agent's rotation list ends with their Anomaly (Assault, Burn, Shock, Shatter, Corruption, Windswept) and Disorder lines.
+- Anomaly / Disorder DMG = multiplier x ATK x Anomaly Proficiency / 100 x 2 (level 60) x DMG% x Anomaly (or Disorder) DMG% x DEF x RES x DMG taken x Stun. No crit, except Jane's Assault and Phoenix's Sear.
+- Multipliers (ZZZ wiki): Assault 713%, Burn 50% x 20, Shock 125% x 10, Shatter 500%, Corruption 62.5% x 20. Disorder = 450% + the old anomaly's remaining time (set the seconds on the line).
+- Windswept 1250% is LYNED's number (not confirmed in-game). Vortex, Abloom, Polarity Disorder and Lumiflux anomalies are not modelled.
+- Sharp DMG (Claret): multiplier x DEF; a crit uses the Laceration DMG Bonus instead of CRIT DMG, and CRIT Rate over 100% rolls a second Laceration. The 175% base Laceration bonus is LYNED's number (not confirmed in-game). Maim / Gash are not modelled.
+- Anomaly Proficiency counts in the Optimizer (disc substats, slot 4, Chaos Jazz / Freedom Blues / Feathered Fate 2-pieces, W-Engines).
+
 ## How the maths works
 
 - **In-combat HP / ATK:** stat-screen value × (1 + combat %) + flat. Sheer Force is the stat-screen

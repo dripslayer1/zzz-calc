@@ -34,7 +34,13 @@ export const batch4: Record<string, KitSpec> = {
     ],
   },
 
-  seth: { buffs: [] },
+  seth: {
+    buffs: [
+      { id: 'seth.core.ap', src: 'Core Passive: Shield of Firm Resolve', name: 'Anomaly Proficiency while shielded', target: 'team',
+        cond: up('seth.shield', 'Shield of Firm Resolve (25s, +10s at M1)', 0.7),
+        effects: (v, c) => [fx('ap', core(c, [50, 62, 75, 85, 90, 95, 100]) * v)] },
+    ],
+  },
 
   severian: {
     buffs: [
@@ -143,7 +149,10 @@ export const batch4: Record<string, KitSpec> = {
   },
 
   'ukinami-yuzuha': {
-    inputs: [{ key: 'atk', label: 'Yuzuha ATK (stat screen)', default: 3000, help: 'Tanuki Wish ATK is 40% of this, max 1,200.' }],
+    inputs: [
+      { key: 'atk', label: 'Yuzuha ATK (stat screen)', default: 3000, help: 'Tanuki Wish ATK is 40% of this, max 1,200.' },
+      { key: 'am', label: 'Yuzuha Anomaly Mastery (stat screen)', default: 200, help: 'Anomaly / Disorder DMG +0.2% per point over 100 (max 20%).' },
+    ],
     buffs: [
       { id: 'yuzuha.wish', src: 'Core Passive: Tanuki Wish', name: 'ATK + 40% of Yuzuha ATK, DMG +15%', target: 'team',
         cond: up('yuzuha.wish', 'Tanuki Wish (40s)', 0.95),
@@ -155,6 +164,13 @@ export const batch4: Record<string, KitSpec> = {
         cond: up('yuzuha.m1', 'Sweet Scare on the enemy', 0.6), effects: [fx('resIgnore', 10)] },
       { id: 'yuzuha.m2', src: 'M2', name: 'Squad DMG +15%', target: 'team', ms: 2,
         cond: up('yuzuha.wish', 'Tanuki Wish (40s)', 0.95), effects: [fx('dmg', 15)] },
+      { id: 'yuzuha.aa', src: 'Additional Ability', name: 'Attribute Anomaly / Disorder DMG (Anomaly Mastery over 100)', target: 'team',
+        skillTypes: ['anomaly', 'disorder'], needs: (c) => squadHas(c, { specialty: ['Anomaly'], sameFaction: true }),
+        needsNote: 'Additional Ability needs an Anomaly or Spook Shack teammate.',
+        effects: (_v, c) => {
+          const v = Math.min(20, Math.max(0, input(c, 'am', 200) - 100) * 0.2) * (c.selfConfig.mindscape >= 1 ? 1.3 : 1)
+          return [fx('anomalyDmg', v), fx('disorderDmg', v)]
+        } },
     ],
   },
 
@@ -165,6 +181,12 @@ export const batch4: Record<string, KitSpec> = {
         effects: (_v, c) => [fx('dmg', Math.min(35, Math.max(0, (input(c, 'er', 2) - 1.2) * 100) * 0.21))] },
       { id: 'velina.m4', src: 'M4', name: 'ATK +15% after EX', target: 'self', ms: 4,
         cond: up('velina.m4', 'Velina M4 (40s after EX)', 0.9), effects: [fx('atkPct', 15)] },
+      { id: 'velina.aa', src: 'Additional Ability', name: 'Windswept DMG +10% (+15% at M2)', target: 'self', skillTypes: ['anomaly'], onlyElement: 'Wind',
+        needs: (c) => squadHas(c, { specialty: ['Anomaly'], sameElement: true }),
+        needsNote: 'Additional Ability needs an Anomaly or Wind teammate.',
+        effects: (_v, c) => [fx('anomalyDmg', 10 + (c.selfConfig.mindscape >= 2 ? 15 : 0))] },
+      { id: 'velina.m1', src: 'M1', name: 'Squad Windswept ignores 20% Wind RES', target: 'team', ms: 1, skillTypes: ['anomaly'], onlyElement: 'Wind',
+        effects: [fx('resIgnore', 20)] },
     ],
   },
 
@@ -174,6 +196,12 @@ export const batch4: Record<string, KitSpec> = {
       { id: 'vivian.m4', src: 'M4', name: 'ATK +12%', target: 'self', ms: 4,
         cond: up('vivian.m4', 'Vivian M4 (12s)', 0.7), effects: [fx('atkPct', 12)] },
       { id: 'vivian.m6', src: 'M6', name: 'Ether DMG +40%', target: 'self', ms: 6, effects: [fx('dmg', 40)] },
+      { id: 'vivian.aa', src: 'Additional Ability', name: 'Squad Corruption DMG +12%', target: 'team', skillTypes: ['anomaly'], onlyElement: 'Ether',
+        needs: (c) => squadHas(c, { specialty: ['Anomaly'], sameElement: true }),
+        needsNote: 'Additional Ability needs an Anomaly or Ether teammate.', effects: [fx('anomalyDmg', 12)],
+        note: 'Also Disorder DMG +12% when the Disorder replaces Corruption (not split out).' },
+      { id: 'vivian.m1', src: 'M1', name: 'Anomaly / Disorder DMG taken +16% (Prophecy)', target: 'team', ms: 1, skillTypes: ['anomaly', 'disorder'],
+        cond: up('vivian.prophecy', "Vivian's Prophecy on the enemy", 0.8), effects: [fx('vuln', 16)] },
     ],
   },
 
@@ -187,6 +215,8 @@ export const batch4: Record<string, KitSpec> = {
       { id: 'yanagi.m4', src: 'M4', name: 'PEN Ratio +16% vs Exposed', target: 'team', ms: 4,
         cond: up('yanagi.m4', 'Exposed on the enemy (15s)', 0.7), effects: [fx('penRatio', 16)] },
       { id: 'yanagi.m6', src: 'M6', name: 'EX DMG +20%', target: 'self', ms: 6, skillTypes: ['ex'], effects: [fx('dmg', 20)] },
+      { id: 'yanagi.m1', src: 'M1', name: 'Anomaly Proficiency +80 (Clarity)', target: 'self', ms: 1,
+        cond: up('yanagi.m1', 'Clarity (15s after any squad Anomaly)', 0.9), effects: [fx('ap', 80)] },
     ],
   },
 

@@ -21,6 +21,7 @@ export const KEYS: ScreenKey[] = [
   'electricDmg',
   'etherDmg',
   'windDmg',
+  'ap',
 ]
 export const KEY_INDEX = Object.fromEntries(KEYS.map((k, i) => [k, i])) as Record<ScreenKey, number>
 
@@ -45,6 +46,7 @@ const DISC_TO_KEY: Partial<Record<DiscStat, ScreenKey>> = {
   electricDmg: 'electricDmg',
   etherDmg: 'etherDmg',
   windDmg: 'windDmg',
+  anomalyProficiency: 'ap',
 }
 
 /** A disc's main + sub stats as an Acc (stats the damage maths does not use are left out). */
@@ -73,8 +75,12 @@ export interface ScreenBase {
   def: number
   critRate: number
   critDmg: number
+  /** Agent base Anomaly Proficiency. */
+  ap: number
   element: string
   sheer?: { fromAtk: number; fromHp: number }
+  /** Armorer: initial CRIT Rate per 1% CRIT DMG from gear (the base value already includes it). */
+  critDmgToRate?: number
 }
 
 /** Stat screen numbers, the same as the in-game agent stat page. */
@@ -86,7 +92,9 @@ export function screenFrom(base: ScreenBase, a: Acc): StatScreen {
   return {
     hp,
     atk,
-    critRate: base.critRate + g('critRate'),
+    def: base.def * (1 + g('defPct') / 100) + g('defFlat'),
+    ap: base.ap + g('ap'),
+    critRate: base.critRate + g('critRate') + (base.critDmgToRate ?? 0) * g('critDmg'),
     critDmg: base.critDmg + g('critDmg'),
     sheerForce: base.sheer ? base.sheer.fromAtk * atk + base.sheer.fromHp * hp : 0,
     attrDmg: el ? g(el) : 0,
@@ -107,7 +115,8 @@ export function engineAdvanced(text: string): Partial<Record<ScreenKey, number>>
   if (name === 'crit rate') return { critRate: v }
   if (name === 'crit damage' || name === 'crit dmg') return { critDmg: v }
   if (name === 'pen ratio') return { penRatio: v }
-  return {} // Impact, Energy Regen, Anomaly stats: not used by the damage maths
+  if (name === 'anomaly proficiency') return { ap: v }
+  return {} // Impact, Energy Regen, Anomaly Mastery: not used by the damage maths
 }
 
 export function accFrom(p: Partial<Record<ScreenKey, number>>): Acc {

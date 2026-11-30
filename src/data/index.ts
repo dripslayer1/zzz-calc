@@ -4,6 +4,7 @@ import type { RotationRow, Skill, Specialty } from '../engine/types.ts'
 import { lucia } from './agents/lucia.ts'
 import { lycaon } from './agents/lycaon.ts'
 import { yidhari } from './agents/yidhari.ts'
+import { anomalySkills } from './anomaly.ts'
 import { discs } from './discs.ts'
 import generatedAgents from './generated/agents.json' with { type: 'json' }
 import generatedWengines from './generated/wengines.json' with { type: 'json' }
@@ -55,17 +56,30 @@ export function autoRotation(skills: Skill[]): Omit<RotationRow, 'id'>[] {
 }
 
 const MAIN_NOTES: Partial<Record<Specialty, string>> = {
-  Anomaly: 'Only direct hits are counted. Anomaly, Disorder and Abloom damage is not modelled yet.',
-  Armorer: 'Sharp / Laceration damage is not modelled yet; results use normal crit maths.',
+  Anomaly:
+    'Anomaly and Disorder hits are in the rotation list (set how many you trigger). Not modelled: Abloom, Polarity Disorder, Vortex, anomaly crits (Jane, Phoenix) and Lumiflux anomalies.',
+  Armorer:
+    'Sharp DMG: scales on DEF, crits use Laceration. The 175% base Laceration DMG Bonus is from LYNED (not confirmed in-game). Maim and Gash are not modelled.',
   Support: 'Support agents rarely carry the damage; results only count their own hits.',
   Stun: 'Stun agents rarely carry the damage; results only count their own hits.',
   Defense: 'Defense agents rarely carry the damage; results only count their own hits.',
+}
+
+/** Sharp DMG (Armorer). Laceration base and CRIT DMG → CRIT Rate rate from Claret's kit / LYNED. */
+const SHARP: Record<string, AgentDef['sharp']> = { claret: { laceration: 175, critDmgToRate: 0.35 } }
+
+/** Starting rotation for an Anomaly main: their direct hits plus 2 anomalies. */
+function withAnomaly(rows: Omit<RotationRow, 'id'>[], skills: Skill[], specialty: Specialty) {
+  const an = skills.find((s) => s.id === 'anomaly')
+  if (specialty !== 'Anomaly' || !an) return rows
+  return [...rows, { skillId: 'anomaly', multName: an.multipliers[0].name, count: 2, stunned: false }]
 }
 
 function fromGenerated(g: GenAgent): AgentDef {
   const spec = kits[g.id] ?? { buffs: [] }
   const specialty = g.specialty as Specialty
   const sheer = specialty === 'Rupture' ? (spec.sheer ?? { fromAtk: 0.3, fromHp: 0 }) : undefined
+  const skills = [...g.skills, ...anomalySkills(g.element)]
   return {
     id: g.id,
     name: g.name,
@@ -75,10 +89,11 @@ function fromGenerated(g: GenAgent): AgentDef {
     faction: g.faction,
     base: g.base ?? { hp: 0, atk: 0, def: 0, critRate: 5, critDmg: 50 },
     sheer,
-    skills: g.skills,
+    sharp: SHARP[g.id],
+    skills,
     inputs: spec.inputs,
     kit: kitFromSpec(spec),
-    defaultRotation: autoRotation(g.skills),
+    defaultRotation: withAnomaly(autoRotation(g.skills), skills, specialty),
     mainNote: MAIN_NOTES[specialty],
     source: `https://www.prydwen.gg/zenless/characters/${g.id}`,
   }
@@ -87,9 +102,10 @@ function fromGenerated(g: GenAgent): AgentDef {
 const agentList: AgentDef[] = (generatedAgents as GenAgent[]).map((g) => {
   const hand = handWritten[g.id]
   if (!hand) return fromGenerated(g)
-  const skills = hand.skills.length ? hand.skills : g.skills
+  const skills = [...(hand.skills.length ? hand.skills : g.skills), ...anomalySkills(hand.element)]
   return {
     ...hand,
+    base: { ...hand.base, ap: hand.base.ap ?? g.base?.ap },
     skills,
     defaultRotation: hand.defaultRotation ?? autoRotation(skills),
     mainNote: MAIN_NOTES[hand.specialty],

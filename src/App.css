@@ -781,3 +781,16 @@ th,
   font-family: Geist, system-ui, sans-serif;
   letter-spacing: normal;
 }
+
+.disorder-sec {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.disorder-sec input {
+  width: 64px;
+}

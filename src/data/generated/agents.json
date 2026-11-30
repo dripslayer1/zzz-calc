@@ -11,7 +11,8 @@
    "atk": 880,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 118
   },
   "skills": [
    {
@@ -206,7 +207,8 @@
    "atk": 929,
    "def": 612,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -409,7 +411,8 @@
    "atk": 658,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -571,7 +574,8 @@
    "atk": 791,
    "def": 622,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -782,7 +786,8 @@
    "atk": 788,
    "def": 619,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 116
   },
   "skills": [
    {
@@ -995,7 +1000,8 @@
    "atk": 715,
    "def": 600,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 92
   },
   "skills": [
    {
@@ -1218,7 +1224,8 @@
    "atk": 859,
    "def": 445,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 89
   },
   "skills": [
    {
@@ -1499,7 +1506,8 @@
    "atk": 867,
    "def": 724,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -1663,7 +1671,8 @@
    "atk": 787,
    "def": 606,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 91
   },
   "skills": [
    {
@@ -1837,7 +1846,8 @@
    "atk": 859,
    "def": 445,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 89
   },
   "skills": [
    {
@@ -2051,7 +2061,8 @@
    "atk": 863,
    "def": 600,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 120
   },
   "skills": [
    {
@@ -2264,7 +2275,8 @@
    "atk": 711,
    "def": 753,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -2472,7 +2484,8 @@
    "atk": 938,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -2652,7 +2665,8 @@
    "atk": 626,
    "def": 441,
    "critRate": 33.8,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 79
   },
   "skills": [
    {
@@ -2930,7 +2944,8 @@
    "atk": 807,
    "def": 604,
    "critRate": 5,
-   "critDmg": 78.8
+   "critDmg": 78.8,
+   "ap": 96
   },
   "skills": [
    {
@@ -3104,7 +3119,8 @@
    "atk": 758,
    "def": 612,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -3320,7 +3336,8 @@
    "atk": 938,
    "def": 606,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -3587,7 +3604,8 @@
    "atk": 929,
    "def": 612,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -3803,7 +3821,8 @@
    "atk": 825,
    "def": 600,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 116
   },
   "skills": [
    {
@@ -3988,7 +4007,8 @@
    "atk": 915,
    "def": 600,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 95
   },
   "skills": [
    {
@@ -4204,7 +4224,8 @@
    "atk": 919,
    "def": 616,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -4406,7 +4427,8 @@
    "atk": 880,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 114
   },
   "skills": [
    {
@@ -4645,7 +4667,8 @@
    "atk": 765,
    "def": 597,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 96
   },
   "skills": [
    {
@@ -4838,7 +4861,8 @@
    "atk": 735,
    "def": 594,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 96
   },
   "skills": [
    {
@@ -5027,7 +5051,8 @@
    "atk": 797,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -5241,7 +5266,8 @@
    "atk": 758,
    "def": 594,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 95
   },
   "skills": [
    {
@@ -5445,7 +5471,8 @@
    "atk": 658,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -5640,7 +5667,8 @@
    "atk": 728,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -5834,7 +5862,8 @@
    "atk": 755,
    "def": 443,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -6044,7 +6073,8 @@
    "atk": 880,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 238
   },
   "skills": [
    {
@@ -6226,7 +6256,8 @@
    "atk": 746,
    "def": 622,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -6398,7 +6429,8 @@
    "atk": 910,
    "def": 587,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 96
   },
   "skills": [
    {
@@ -6578,7 +6610,8 @@
    "atk": 649,
    "def": 622,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -6755,7 +6788,8 @@
    "atk": 762,
    "def": 582,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 98
   },
   "skills": [
    {
@@ -6983,7 +7017,8 @@
    "atk": 929,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -7194,7 +7229,8 @@
    "atk": 661,
    "def": 712,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -7589,7 +7625,8 @@
    "atk": 758,
    "def": 613,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 118
   },
   "skills": [
    {
@@ -7774,7 +7811,8 @@
    "atk": 872,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 114
   },
   "skills": [
    {
@@ -7990,7 +8028,8 @@
    "atk": 665,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -8383,7 +8422,8 @@
    "atk": 758,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -8841,7 +8881,8 @@
    "atk": 717,
    "def": 600,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 92
   },
   "skills": [
    {
@@ -9254,7 +9295,8 @@
    "atk": 929,
    "def": 612,
    "critRate": 5,
-   "critDmg": 78.8
+   "critDmg": 78.8,
+   "ap": 93
   },
   "skills": [
    {
@@ -9447,7 +9489,8 @@
    "atk": 643,
    "def": 746,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -9990,7 +10033,8 @@
    "atk": 888,
    "def": 612,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -10208,7 +10252,8 @@
    "atk": 665,
    "def": 597,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 96
   },
   "skills": [
    {
@@ -10421,7 +10466,8 @@
    "atk": 750,
    "def": 600,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 95
   },
   "skills": [
    {
@@ -10611,7 +10657,8 @@
    "atk": 750,
    "def": 600,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 95
   },
   "skills": [
    {
@@ -10814,7 +10861,8 @@
    "atk": 758,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -11240,7 +11288,8 @@
    "atk": 880,
    "def": 606,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 118
   },
   "skills": [
    {
@@ -11428,7 +11477,8 @@
    "atk": 872,
    "def": 612,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 114
   },
   "skills": [
    {
@@ -11622,7 +11672,8 @@
    "atk": 938,
    "def": 606,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 93
   },
   "skills": [
    {
@@ -11970,7 +12021,8 @@
    "atk": 859,
    "def": 448,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -12204,7 +12256,8 @@
    "atk": 872,
    "def": 441,
    "critRate": 19.4,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 90
   },
   "skills": [
    {
@@ -12448,7 +12501,8 @@
    "atk": 765,
    "def": 701,
    "critRate": 5,
-   "critDmg": 50
+   "critDmg": 50,
+   "ap": 96
   },
   "skills": [
    {
@@ -12628,7 +12682,8 @@
    "atk": 919,
    "def": 600,
    "critRate": 5,
-   "critDmg": 78.8
+   "critDmg": 78.8,
+   "ap": 92
   },
   "skills": [
    {

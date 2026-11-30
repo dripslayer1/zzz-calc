@@ -36,7 +36,20 @@ export const batch2: Record<string, KitSpec> = {
   },
 
   'jane-doe': {
-    buffs: [{ id: 'jane.m2', src: 'M2', name: 'Ignore 15% DEF (Gnawed)', target: 'self', ms: 2, effects: [fx('defShred', 15)] }],
+    buffs: [
+      { id: 'jane.m2', src: 'M2', name: 'Ignore 15% DEF (Gnawed)', target: 'self', ms: 2, effects: [fx('defShred', 15)] },
+      { id: 'jane.m2.assault', src: 'M2', name: 'Squad Assault ignores 15% DEF (Gnawed)', target: 'team', ms: 2,
+        skillTypes: ['anomaly'], onlyElement: 'Physical', needs: (c) => !c.isMain, effects: [fx('defShred', 15)] },
+      { id: 'jane.core.crit', src: 'Core Passive', name: 'Assault can crit (Gnawed): CRIT Rate + 0.16% per AP, CRIT DMG 50%', target: 'self',
+        skillTypes: ['anomaly'], onlyElement: 'Physical',
+        effects: (_v, c) => [
+          fx('anomalyCritRate', core(c, [20, 25, 28, 31, 34, 37, 40])),
+          fx('anomalyCritPerAp', core(c, [0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16])),
+          fx('anomalyCritDmg', 50 + (c.selfConfig.mindscape >= 2 ? 50 : 0)),
+        ] },
+      { id: 'jane.m4', src: 'M4', name: 'Squad Attribute Anomaly DMG +18%', target: 'team', ms: 4, skillTypes: ['anomaly'],
+        cond: up('jane.m4', 'Jane M4 (15s after Assault / Disorder)', 0.8), effects: [fx('anomalyDmg', 18)] },
+    ],
   },
 
   'ju-fufu': {
@@ -145,6 +158,8 @@ export const batch2: Record<string, KitSpec> = {
         cond: up('delusion.veil', 'Ether Veil: Delusion Reprise (30s)', 0.6), effects: [fx('atkFlat', 50)] },
       { id: 'nangong.m1', src: 'M1', name: 'Enemy All-Attribute RES -18%', target: 'team', ms: 1,
         cond: up('nangong.m1', 'Nangong Yu M1 debuff (40s)', 0.95), effects: [fx('resIgnore', 18)] },
+      { id: 'nangong.core.ap', src: 'Core Passive', name: 'Anomaly Proficiency', target: 'self',
+        effects: (_v, c) => [fx('ap', core(c, [60, 70, 80, 90, 100, 110, 120]) + (c.selfConfig.mindscape >= 4 ? 40 : 0))] },
     ],
   },
 }

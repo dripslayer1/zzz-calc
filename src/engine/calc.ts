@@ -138,6 +138,16 @@ const emptyTotals = (): StatTotals => ({
   vuln: 0,
   stunMult: 0,
   atkPerCritRate: 0,
+  defPct: 0,
+  defFlat: 0,
+  ap: 0,
+  anomalyDmg: 0,
+  disorderDmg: 0,
+  laceration: 0,
+  sharpDmg: 0,
+  anomalyCritRate: 0,
+  anomalyCritDmg: 0,
+  anomalyCritPerAp: 0,
 })
 
 /** Sum of buff effects that land on a hit of `type` (null = only buffs with no skill filter). */
@@ -159,6 +169,8 @@ export function totalsFor(
 export interface CombatStats {
   hp: number
   atk: number
+  def: number
+  ap: number
   sheerForce: number
   critRate: number
   critDmg: number
@@ -184,6 +196,8 @@ export function combatFromScreen(sheer: Sheer, s: StatScreen, t: StatTotals): Co
   return {
     hp,
     atk,
+    def: (s.def ?? 0) * (1 + t.defPct / 100) + t.defFlat,
+    ap: (s.ap ?? 0) + t.ap,
     sheerForce,
     critRate,
     critDmg: s.critDmg + t.critDmg,
@@ -192,37 +206,84 @@ export function combatFromScreen(sheer: Sheer, s: StatScreen, t: StatTotals): Co
   }
 }
 
+/** What kind of damage an agent's skills deal. */
+export interface DmgProfile {
+  sheer?: Sheer
+  sharp?: AgentDef['sharp']
+}
+
+export const profileOf = (agent: AgentDef): DmgProfile => ({ sheer: agent.sheer, sharp: agent.sharp })
+
+/** Anomaly Level Multiplier at level 60: 1 + (60 - 1) / 59. */
+export const ANOMALY_LEVEL_MULT = 2
+
+export const isAnomaly = (type: SkillType) => type === 'anomaly' || type === 'disorder'
+
+/** Anomaly DMG normally can't crit; some kits let it (CRIT Rate capped at 100%). */
+export const anomalyCritZone = (t: StatTotals, ap: number) => {
+  if (!t.anomalyCritDmg) return 1
+  const cr = Math.min(Math.max(t.anomalyCritRate + t.anomalyCritPerAp * ap, 0), 100) / 100
+  return 1 + cr * (t.anomalyCritDmg / 100)
+}
+
+/**
+ * Laceration (Armorer Sharp DMG): a crit uses the Laceration DMG Bonus instead of
+ * CRIT DMG; CRIT Rate above 100% rolls a second Laceration that applies it again.
+ * Expected value with CRIT Rate `cr` (0..2) and bonus `lac` (both as fractions).
+ */
+export const lacerationZone = (cr: number, lac: number) =>
+  (1 + Math.min(cr, 1) * lac) * (1 + Math.min(Math.max(cr - 1, 0), 1) * lac)
+
 /**
  * Expected damage of one hit. Pure (numbers only), so the optimizer worker runs
  * the exact same maths as the comparer.
+ * - Standard: multiplier x ATK, crit, DEF.
+ * - Sheer (Rupture skills): multiplier x Sheer Force, Sheer DMG zone, no DEF.
+ * - Sharp (Armorer skills): multiplier x DEF, Laceration instead of CRIT DMG, Sharp DMG zone, DEF.
+ * - Anomaly / Disorder: multiplier x ATK x Anomaly Proficiency / 100 x level 2,
+ *   Anomaly / Disorder DMG zone, no crit, DEF (for every agent, Rupture too).
  */
 export function hitDamage(
-  sheer: Sheer,
+  p: DmgProfile,
+  type: SkillType,
   s: StatScreen,
   t: StatTotals,
   multiplier: number,
   enemy: Enemy,
   stunned: boolean,
 ): number {
-  const cs = combatFromScreen(sheer, s, t)
-  const scaling = sheer ? cs.sheerForce : cs.atk
-  const base = (multiplier / 100) * scaling
+  const cs = combatFromScreen(p.sheer, s, t)
+  const anomaly = isAnomaly(type)
   const dmgZone = 1 + cs.dmg / 100
-  const sheerZone = sheer ? 1 + cs.sheerDmg / 100 : 1
-  const cr = Math.min(Math.max(cs.critRate, 0), 100) / 100
-  const critZone = 1 + cr * (cs.critDmg / 100)
   const resZone = 1 - (enemy.res - t.resIgnore) / 100
+  const vulnZone = 1 + t.vuln / 100
+  const stunZone = stunned ? (enemy.stunBase + t.stunMult) / 100 : 1
   let defZone = 1
-  if (!sheer) {
+  if (anomaly || !p.sheer) {
     const eff = Math.max(
       0,
       enemy.def * (1 - t.defShred / 100) * (1 - (t.penRatio + s.penRatio) / 100) - (s.pen ?? 0),
     )
     defZone = LEVEL_FACTOR / (LEVEL_FACTOR + eff)
   }
-  const vulnZone = 1 + t.vuln / 100
-  const stunZone = stunned ? (enemy.stunBase + t.stunMult) / 100 : 1
-  return base * dmgZone * sheerZone * critZone * resZone * defZone * vulnZone * stunZone
+  const common = dmgZone * resZone * defZone * vulnZone * stunZone
+
+  if (anomaly) {
+    const bonus = type === 'disorder' ? t.disorderDmg : t.anomalyDmg
+    return (
+      (multiplier / 100) * cs.atk * (cs.ap / 100) * ANOMALY_LEVEL_MULT * (1 + bonus / 100) * anomalyCritZone(t, cs.ap) * common
+    )
+  }
+  if (p.sharp) {
+    const cr = Math.min(Math.max(cs.critRate, 0), 200) / 100
+    const lac = (p.sharp.laceration + t.laceration) / 100
+    return (multiplier / 100) * cs.def * lacerationZone(cr, lac) * (1 + t.sharpDmg / 100) * common
+  }
+  const scaling = p.sheer ? cs.sheerForce : cs.atk
+  const sheerZone = p.sheer ? 1 + cs.sheerDmg / 100 : 1
+  const cr = Math.min(Math.max(cs.critRate, 0), 100) / 100
+  const critZone = 1 + cr * (cs.critDmg / 100)
+  return (multiplier / 100) * scaling * sheerZone * critZone * common
 }
 
 export interface HitResult {
@@ -242,13 +303,28 @@ export interface BuildResult {
   summary: CombatStats
 }
 
-export function multiplierAt(agent: AgentDef, cfg: AgentConfig, skillId: string, multName: string) {
+export const DEFAULT_DISORDER_SECONDS = 3
+
+/** Disorder multiplier: base + floor((10 - seconds) * steps) * perStep (seconds 0..10). */
+export const disorderValue = (base: number, d: { perStep: number; steps: number }, seconds: number) =>
+  base + Math.floor((10 - Math.min(Math.max(seconds, 0), 10)) * d.steps + 1e-9) * d.perStep
+
+export function multiplierAt(
+  agent: AgentDef,
+  cfg: AgentConfig,
+  skillId: string,
+  multName: string,
+  seconds = DEFAULT_DISORDER_SECONDS,
+) {
   const skill = agent.skills.find((s) => s.id === skillId)
   const m = skill?.multipliers.find((x) => x.name === multName)
   if (!skill || !m) return null
   const level = effectiveSkillLevel(cfg, skill.group)
-  return { skill, mult: m, value: m.base + m.growth * (level - 1), type: m.type ?? skill.type }
+  const value = m.disorder ? disorderValue(m.base, m.disorder, seconds) : m.base + m.growth * (level - 1)
+  return { skill, mult: m, value, type: m.type ?? skill.type }
 }
+
+
 
 export function calcBuild(
   agent: AgentDef,
@@ -269,10 +345,10 @@ export function calcBuild(
 
   for (const row of rotation) {
     if (row.count <= 0) continue
-    const m = multiplierAt(agent, cfg, row.skillId, row.multName)
+    const m = multiplierAt(agent, cfg, row.skillId, row.multName, row.seconds)
     if (!m) continue
     const t = totalsOf(m.type, row.stunned)
-    const perHit = hitDamage(agent.sheer, build.stats, t, m.value, enemy, row.stunned)
+    const perHit = hitDamage(profileOf(agent), m.type, build.stats, t, m.value, enemy, row.stunned)
     hits.push({
       rowId: row.id,
       label: `${m.skill.name} — ${m.mult.name || 'hit'}`,

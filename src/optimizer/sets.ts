@@ -20,6 +20,8 @@ export type ScreenKey =
   | 'electricDmg'
   | 'etherDmg'
   | 'windDmg'
+  /** Anomaly Proficiency (flat). */
+  | 'ap'
 
 export interface TwoPiece {
   stats?: Partial<Record<ScreenKey, number>>
@@ -32,12 +34,12 @@ export const TWO_PIECE: Record<string, TwoPiece> = {
   'Astral Voice': { stats: { atkPct: 10 } },
   'Branch & Blade Song': { stats: { critDmg: 16 } },
   'Bunny in Wonderland': { stats: { hpPct: 10 } },
-  'Chaos Jazz': {},
+  'Chaos Jazz': { stats: { ap: 30 } },
   'Chaotic Metal': { stats: { etherDmg: 10 } },
   "Dawn's Bloom": { skillDmg: { types: ['basic'], dmg: 15 } },
   'Fanged Metal': { stats: { physicalDmg: 10 } },
-  'Feathered Fate': {},
-  'Freedom Blues': {},
+  'Feathered Fate': { stats: { ap: 30 } },
+  'Freedom Blues': { stats: { ap: 30 } },
   'Hormone Punk': { stats: { atkPct: 10 } },
   'Inferno Metal': { stats: { fireDmg: 10 } },
   'King of the Summit': {},

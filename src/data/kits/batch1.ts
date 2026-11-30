@@ -14,6 +14,10 @@ export const batch1: Record<string, KitSpec> = {
         cond: up('alice.assault', 'Alice inflicted Assault (30s)', 0.7), effects: [fx('defShred', 20)] },
       { id: 'alice.m4', src: 'M4', name: 'Ignore 10% Physical RES', target: 'self', ms: 4,
         onlyElement: 'Physical', effects: [fx('resIgnore', 10)] },
+      { id: 'alice.m2.assault', src: 'M2', name: 'Squad Assault DMG +15%', target: 'team', ms: 2,
+        skillTypes: ['anomaly'], onlyElement: 'Physical', effects: [fx('anomalyDmg', 15)] },
+      { id: 'alice.m2.disorder', src: 'M2', name: 'Disorder DMG +15% vs Physical Anomaly', target: 'team', ms: 2, skillTypes: ['disorder'],
+        cond: up('alice.m2.disorder', 'Disorders that replace a Physical Anomaly', 0.5), effects: [fx('disorderDmg', 15)] },
     ],
   },
 
@@ -50,6 +54,8 @@ export const batch1: Record<string, KitSpec> = {
       { id: 'aria.ult', src: 'Ultimate', name: 'Squad ATK +50 (Delusion Reprise)', target: 'team',
         cond: up('aria.veil', 'Aria Ether Veil: Delusion Reprise (30s)', 0.6), effects: [fx('atkFlat', 50)] },
       { id: 'aria.m2', src: 'M2', name: 'Ignore 16% DEF', target: 'self', ms: 2, effects: [fx('defShred', 16)] },
+      { id: 'aria.core.ap', src: 'Core Passive', name: 'Anomaly Proficiency', target: 'self',
+        effects: (_v, c) => [fx('ap', core(c, [45, 52, 60, 67, 75, 82, 90]))] },
     ],
   },
 
@@ -199,8 +205,20 @@ export const batch1: Record<string, KitSpec> = {
   },
 
   claret: {
-    // Sharp DMG / Laceration (Armorer) is not modelled; no team damage buffs.
-    buffs: [],
+    // All her skill DMG is Sharp DMG (DEF-based, Laceration crits): see SHARP in data/index.ts.
+    buffs: [
+      { id: 'claret.core.cr', src: 'Core Passive', name: 'CRIT Rate (Crimson Inscription / Chain / Ultimate / Counter Assist)', target: 'self',
+        cond: up('claret.inscription', 'Crimson Inscription or Chain / Ultimate / Counter Assist', 0.8),
+        effects: (v, c) => [fx('critRate', core(c, [15, 17.5, 20, 22.5, 25, 27.5, 30]) * v)] },
+      { id: 'claret.aa', src: 'Additional Ability: Remnant Edge', name: 'Laceration DMG +25% (40s after Maim)', target: 'self',
+        needs: (c) => squadHas(c, { specialty: ['Stun', 'Armorer'], sameElement: true }),
+        needsNote: 'Additional Ability needs a Stun or Armorer teammate, or one of her attribute.',
+        cond: up('claret.remnant', 'Remnant Edge (40s after Maim)', 0.9), effects: [fx('laceration', 25)] },
+      { id: 'claret.m2', src: 'M2', name: 'Ignore 18% Electric RES (Crimson Inscription / Chain / Ultimate)', target: 'self', ms: 2,
+        cond: up('claret.inscription', 'Crimson Inscription or Chain / Ultimate / Counter Assist', 0.8), effects: [fx('resIgnore', 18)] },
+      { id: 'claret.m4', src: 'M4', name: 'Chain Attack / Ultimate DMG +20%', target: 'self', ms: 4, skillTypes: ['chain', 'ult'],
+        effects: [fx('dmg', 20)], note: 'Also the 3rd Starforging hit (not split out here).' },
+    ],
   },
 
   corin: {
@@ -273,6 +291,10 @@ export const batch1: Record<string, KitSpec> = {
     buffs: [
       { id: 'grace.m2', src: 'M2', name: 'Enemy Electric RES -8.5%', target: 'team', ms: 2, onlyElement: 'Electric',
         cond: up('grace.m2', 'Grace M2 debuff (8s)', 0.6), effects: [fx('resIgnore', 8.5)] },
+      { id: 'grace.aa', src: 'Additional Ability', name: 'Shock DMG +18% per stack', target: 'team', skillTypes: ['anomaly'], onlyElement: 'Electric',
+        needs: (c) => squadHas(c, { sameElement: true, sameFaction: true }),
+        needsNote: 'Additional Ability needs a teammate of her attribute or faction.',
+        cond: stk('grace.aa', 'Grace EX hits before the Shock (stacks)', 2, 2), effects: [fx('anomalyDmg', 18)] },
     ],
   },
 

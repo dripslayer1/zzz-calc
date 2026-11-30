@@ -1,4 +1,4 @@
-// W-Engine passives that change direct damage. Source: Prydwen W-Engines page (2026-11-28).
+// W-Engine passives that change damage (direct hits, Anomaly / Disorder, Sharp). Source: Prydwen W-Engines page (2026-11-28).
 // Values are listed per refinement (R1..R5). Passives that only change Daze, Energy,
 // Anomaly buildup or defence are left out. Unconditional passive stats (e.g. "CRIT Rate
 // +20%") are counted here, because the stat screen does not include W-Engine passives.
@@ -213,6 +213,8 @@ const S: Record<string, [string, P[]]> = {
   ]],
   'neon-fantasies': ['Neon Fantasies', [
     { n: 'Squad DMG per stack', t: 'team', fx: [['dmg', [15, 17, 19.5, 21, 24]]], cond: stk('neon.stacks', 'Neon Fantasies stacks', 2) },
+    { n: 'Anomaly Proficiency', fx: [['ap', [90, 103, 117, 130, 145]]] },
+    { n: 'Anomaly Proficiency at 2 stacks', fx: [['ap', [60, 69, 78, 87, 96]]], cond: up('neon.ap', 'Neon Fantasies at 2 stacks', 0.9) },
   ]],
   'roaring-fur-nace': ['Roaring Fur-nace', [
     { n: 'Squad DMG per stack', t: 'team', fx: [['dmg', [10, 11.5, 13, 14.5, 16]]], cond: stk('furnace.stacks', 'Roaring Fur-nace stacks', 2) },
@@ -236,6 +238,8 @@ const S: Record<string, [string, P[]]> = {
   ]],
   'ode-of-resurrected-wings': ['Ode of Resurrected Wings', [
     { n: 'Squad DMG after Refringe', t: 'team', fx: [['dmg', [30, 34.5, 39, 43.5, 48]]], cond: up('ode', 'Ode squad buff (30s after Refringe)', 0.8) },
+    { n: 'Anomaly Proficiency', fx: [['ap', [96, 105, 115, 125, 135]]] },
+    { n: 'Anomaly DMG after Refringe', fx: [['anomalyDmg', [20, 23, 26, 29, 32]]], st: ['anomaly'], cond: up('ode', 'Ode squad buff (30s after Refringe)', 0.8) },
   ]],
   'bunny-band': ['Bunny Band', [{ n: 'ATK % while shielded', fx: [['atkPct', [10, 11.5, 13, 14.5, 16]]], cond: up('bunnyband', 'Shielded', 0.7) }]],
   'tremor-trigram-vessel': ['Tremor Trigram Vessel', [
@@ -252,9 +256,48 @@ const S: Record<string, [string, P[]]> = {
   ]],
   'demara-battery-mark-ii': ['Demara Battery Mark II', [{ n: 'Electric DMG', fx: [['dmg', [15, 17.5, 20, 22, 24]]], el: 'Electric' }]],
 
-  // ---------- Anomaly / Armorer (direct-hit parts only) ----------
+  // ---------- Anomaly / Armorer ----------
   'angel-in-the-shell': ['Angel in the Shell', [
+    { n: 'Anomaly Proficiency', fx: [['ap', [90, 103, 117, 130, 144]]] },
     { n: 'DMG vs Anomaly enemies (Ether agent)', fx: [['dmg', [20, 23, 26, 29, 32]]], needEl: 'Ether', cond: up('angel', 'Enemy under an Anomaly', 0.7) },
+    { n: 'Attribute Anomaly DMG (Ether agent)', fx: [['anomalyDmg', [10, 11.5, 13, 14.5, 16]]], st: ['anomaly'], needEl: 'Ether',
+      cond: up('angel.buff', 'Angel in the Shell buff (15s after on-field / Special / EX)', 0.9) },
+  ]],
+  'flight-of-fancy': ['Flight of Fancy', [
+    { n: 'Anomaly Proficiency per stack (Ether DMG)', fx: [['ap', [20, 23, 26, 29, 32]]], cond: stk('flight.stacks', 'Flight of Fancy stacks', 6) },
+  ]],
+  'joyau-dore': ['Joyau Dore', [
+    { n: 'Anomaly Proficiency', fx: [['ap', [70, 80, 90, 100, 110]]] },
+    { n: 'Windswept / Vortex DMG per stack', fx: [['anomalyDmg', [7, 8, 9, 10, 11]]], st: ['anomaly'], el: 'Wind', cond: stk('joyau.stacks', 'Joyau Dore stacks', 2) },
+    { n: 'Squad Anomaly Proficiency at 2 stacks', t: 'team', fx: [['ap', [60, 69, 78, 87, 96]]], cond: up('joyau.squad', 'Joyau Dore at 2 stacks (40s)', 0.9) },
+  ]],
+  'timeweaver': ['Timeweaver', [
+    { n: 'Anomaly Proficiency (Special / EX on Anomaly enemy)', fx: [['ap', [75, 85, 95, 105, 115]]], cond: up('timeweaver', 'Timeweaver AP buff (15s)', 0.9) },
+    { n: 'Disorder DMG at 375+ Anomaly Proficiency', fx: [['disorderDmg', [25, 27.5, 30, 32.5, 35]]], st: ['disorder'],
+      cond: up('timeweaver.375', 'Timeweaver: Anomaly Proficiency is 375 or more', 1) },
+  ]],
+  'weeping-gemini': ['Weeping Gemini', [
+    { n: 'Anomaly Proficiency per stack', fx: [['ap', [30, 34, 38, 42, 46]]], cond: stk('gemini.stacks', 'Weeping Gemini stacks', 4, 3) },
+  ]],
+  'bravo': ['[Magnetic Storm] Bravo', [
+    { n: 'Anomaly Proficiency after buildup', fx: [['ap', [25, 28, 32, 36, 40]]], cond: up('bravo', 'Bravo buff (10s every 20s)', 0.5) },
+  ]],
+  'mark-ii': ['[Reverb] Mark II', [
+    { n: 'Squad Anomaly Proficiency after EX / Chain', t: 'team', fx: [['ap', [10, 12, 13, 15, 16]]], cond: up('markii', 'Reverb Mark II (10s every 20s)', 0.5) },
+  ]],
+  'metanukimorphosis': ['Metanukimorphosis', [
+    { n: 'Squad Anomaly Proficiency after Aftershock', t: 'team', fx: [['ap', [60, 69, 78, 87, 98]]], cond: up('metanuki', 'Metanukimorphosis squad AP (40s)', 0.9) },
+  ]],
+  'bloodmarrow-coffer': ['Bloodmarrow Coffer', [
+    { n: 'DMG per 1% CRIT Rate above 100%', fx: [['dmg', [0.48, 0.56, 0.64, 0.72, 0.8]]],
+      cond: stk('bloodmarrow', 'Bloodmarrow Coffer: CRIT Rate points above 100% (max 50)', 50, 20) },
+  ]],
+  'catty-luck': ['Catty Luck', [
+    { n: 'DEF %', fx: [['defPct', [8, 9, 10, 11, 12]]] },
+    { n: 'DEF % after EX', fx: [['defPct', [8, 9, 10, 11, 12]]], cond: up('catty', 'Catty Luck (40s after EX)', 0.95) },
+  ]],
+  'lunar-semiluna': ['[Lunar] Semiluna', [
+    { n: 'Basic Attack DMG after EX', fx: [['dmg', [18, 21, 24, 27, 30]]], st: ['basic'], cond: up('semiluna', 'Semiluna (10s after EX)', 0.6) },
   ]],
   'boisterous-echoes': ['Boisterous Echoes', [
     { n: 'DMG vs Anomaly enemies', fx: [['dmg', [11.5, 13.2, 15, 16.7, 18.4]]], cond: up('boisterous', 'Enemy under an Anomaly', 0.7) },
@@ -265,16 +308,21 @@ const S: Record<string, [string, P[]]> = {
   ]],
   'flamemaker-shaker': ['Flamemaker Shaker', [
     { n: 'DMG per stack', fx: [['dmg', [3.5, 4.4, 5.2, 6.1, 7]]], cond: stk('flamemaker.stacks', 'Flamemaker stacks', 10, 6) },
+    { n: 'Anomaly Proficiency at 5+ stacks', fx: [['ap', [50, 62, 75, 87, 100]]], cond: up('flamemaker.ap', 'Flamemaker at 5+ stacks', 0.8) },
   ]],
   'frostfall-sickle': ['Frostfall Sickle', [
     { n: 'Ice DMG per stack', fx: [['dmg', [20, 23, 26, 29, 32]]], el: 'Ice', needEl: 'Ice', cond: stk('frostfall.stacks', 'Frostfall stacks', 2) },
   ]],
-  'fusion-compiler': ['Fusion Compiler', [{ n: 'ATK %', fx: [['atkPct', [12, 15, 18, 21, 24]]] }]],
+  'fusion-compiler': ['Fusion Compiler', [
+    { n: 'ATK %', fx: [['atkPct', [12, 15, 18, 21, 24]]] },
+    { n: 'Anomaly Proficiency per stack (Special / EX)', fx: [['ap', [25, 31, 37, 43, 50]]], cond: stk('fusion.stacks', 'Fusion Compiler stacks', 3, 2) },
+  ]],
   'hailstorm-shrine': ['Hailstorm Shrine', [
     { n: 'CRIT DMG', fx: [['critDmg', [50, 57, 65, 72, 80]]] },
     { n: 'Ice DMG per stack', fx: [['dmg', [20, 23, 26, 29, 32]]], el: 'Ice', cond: stk('hailstorm.stacks', 'Hailstorm stacks', 2) },
   ]],
   'plume-of-rebirth': ['Plume of Rebirth', [
+    { n: 'Anomaly Proficiency', fx: [['ap', [90, 99, 108, 117, 126]]] },
     { n: 'Fire DMG after an Anomaly crit', fx: [['dmg', [40, 44, 48, 52, 56]]], el: 'Fire', cond: up('plume', 'Plume of Rebirth buff (20s)', 0.8) },
   ]],
   'practiced-perfection': ['Practiced Perfection', [
@@ -283,13 +331,17 @@ const S: Record<string, [string, P[]]> = {
   'rainforest-gourmet': ['Rainforest Gourmet', [
     { n: 'ATK % per stack', fx: [['atkPct', [2.5, 2.8, 3.2, 3.6, 4]]], cond: stk('rainforest.stacks', 'Rainforest stacks', 10, 6) },
   ]],
-  'roaring-ride': ['Roaring Ride', [{ n: 'ATK % (random)', fx: [['atkPct', [8, 9.2, 10.4, 11.6, 12.8]]], cond: up('roaringride', 'Roaring Ride ATK roll', 0.33) }]],
+  'roaring-ride': ['Roaring Ride', [
+    { n: 'ATK % (random)', fx: [['atkPct', [8, 9.2, 10.4, 11.6, 12.8]]], cond: up('roaringride', 'Roaring Ride ATK roll', 0.33) },
+    { n: 'Anomaly Proficiency (random)', fx: [['ap', [40, 46, 52, 58, 64]]], cond: up('roaringride.ap', 'Roaring Ride AP roll', 0.33) },
+  ]],
   'sharpened-stinger': ['Sharpened Stinger', [
     { n: 'Physical DMG per stack', fx: [['dmg', [12, 15, 18, 21, 24]]], el: 'Physical', cond: stk('stinger.stacks', 'Predatory Instinct stacks', 3) },
   ]],
   'crimson-thirst': ['Crimson Thirst', [
     { n: 'CRIT Rate', fx: [['critRate', [25, 27.5, 30, 32.5, 35]]] },
     { n: 'Electric DMG', fx: [['dmg', [15, 17.5, 20, 22.5, 25]]], el: 'Electric' },
+    { n: 'Electric Sharp DMG after EX / Maim', fx: [['sharpDmg', [10, 11.5, 13, 14.5, 16]]], el: 'Electric', cond: up('crimsonthirst', 'Crimson Thirst buff (40s)', 0.95) },
   ]],
 }
 

@@ -151,13 +151,13 @@ export default function OptimizerPage() {
             {agent.name} base stats at level 60 {baseMissing ? '(unknown — please enter them)' : '(from the game data)'}
           </summary>
           <div className="fields base-fields">
-            {(['hp', 'atk', 'def', 'critRate', 'critDmg'] as const).map((k) => (
+            {(['hp', 'atk', 'def', 'critRate', 'critDmg', 'ap'] as const).map((k) => (
               <label key={k}>
-                {{ hp: 'HP', atk: 'ATK', def: 'DEF', critRate: 'CRIT Rate %', critDmg: 'CRIT DMG %' }[k]}
+                {{ hp: 'HP', atk: 'ATK', def: 'DEF', critRate: 'CRIT Rate %', critDmg: 'CRIT DMG %', ap: 'Anomaly Proficiency' }[k]}
                 <input
                   type="number"
                   step="any"
-                  value={base[k]}
+                  value={base[k] ?? agent.base.ap ?? 0}
                   onChange={(e) => setSaved((s) => ({ ...s, base: { ...s.base, [agent.id]: { ...base, [k]: +e.target.value } } }))}
                 />
               </label>

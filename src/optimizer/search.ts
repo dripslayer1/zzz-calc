@@ -225,13 +225,15 @@ export function search(input: SearchInput, onProgress?: (done: number, total: nu
           active ?? none,
           hp,
           atk,
-          b.critRate + tmp[I.critRate],
+          b.critRate + tmp[I.critRate] + (b.critDmgToRate ?? 0) * tmp[I.critDmg],
           b.critDmg + tmp[I.critDmg],
           b.sheer ? b.sheer.fromAtk * atk + b.sheer.fromHp * hp : 0,
           elI >= 0 ? tmp[elI] : 0,
           tmp[I.penRatio],
           tmp[I.pen],
           extras.length ? extraFor : undefined,
+          b.def * (1 + tmp[I.defPct] / 100) + tmp[I.defFlat],
+          b.ap + tmp[I.ap],
         )
         if (total > bestTotal) {
           bestTotal = total

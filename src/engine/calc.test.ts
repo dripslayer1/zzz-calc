@@ -91,7 +91,7 @@ test('build 3 wins for this team (default rotation and uptimes)', () => {
 test('every agent works as main DPS and as a teammate', () => {
   const agents = Object.values(registry.agents).filter((a) => a.skills.length)
   const enemy = { res: 0, def: 953, stunBase: 150 }
-  const build: Build = { id: 'x', name: 'x', stats: { hp: 15000, atk: 3000, critRate: 60, critDmg: 150, sheerForce: 2500, attrDmg: 30, penRatio: 0 } }
+  const build: Build = { id: 'x', name: 'x', stats: { hp: 15000, atk: 3000, critRate: 60, critDmg: 150, sheerForce: 2500, attrDmg: 30, penRatio: 0, def: 1500, ap: 200 } }
   for (const [i, a] of agents.entries()) {
     for (const ms of [0, 6]) {
       const mates = [agents[(i + 7) % agents.length], agents[(i + 23) % agents.length]].filter((m) => m.id !== a.id)

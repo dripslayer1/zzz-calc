@@ -49,9 +49,15 @@ export interface AgentDef {
   specialty: Specialty
   faction: string
   /** Level 60 stats incl. core passive bonuses, no gear. */
-  base: { hp: number; atk: number; def: number; critRate: number; critDmg: number }
+  base: { hp: number; atk: number; def: number; critRate: number; critDmg: number; ap?: number }
   /** For Rupture agents: Sheer Force = atk * fromAtk + hp * fromHp. */
   sheer?: { fromAtk: number; fromHp: number }
+  /**
+   * For Armorer agents: all their skill DMG is Sharp DMG (scales on DEF; crits use
+   * the Laceration DMG Bonus instead of CRIT DMG). `critDmgToRate`: initial CRIT
+   * Rate gained per 1% initial CRIT DMG.
+   */
+  sharp?: { laceration: number; critDmgToRate: number }
   skills: Skill[]
   inputs?: AgentInput[]
   /** Buffs from the kit (core passive, additional ability, skills, mindscapes). */

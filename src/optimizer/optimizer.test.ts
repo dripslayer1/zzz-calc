@@ -154,15 +154,20 @@ test('newAcc is all zeros', () => {
 
 test('inner-loop maths equals the normal maths', async () => {
   const { evaluateRaw } = await import('./fast.ts')
-  for (const agentId of ['yidhari', 'ellen', 'miyabi']) {
+  for (const agentId of ['yidhari', 'ellen', 'miyabi', 'burnice', 'claret']) {
     const t = [cfg(agentId, { disc4: 'woodpecker-electro' }), cfg('lycaon'), cfg('lucia')]
     const a = registry.agents[agentId]
-    const rot = a.defaultRotation!.map((r, i) => ({ ...r, id: String(i) }))
+    // Default hits plus an anomaly and a Disorder line, so every damage kind is checked.
+    const rot = [
+      ...a.defaultRotation!,
+      { skillId: 'anomaly', multName: a.skills.find((x) => x.id === 'anomaly')!.multipliers[0].name, count: 2, stunned: true },
+      { skillId: 'disorder', multName: 'after Burn', count: 1, stunned: false, seconds: 2.4 },
+    ].map((r, i) => ({ ...r, id: String(i) }))
     const model = buildModel(a, t[0], rot, collectBuffs(t, registry), {}, { res: 10, def: 953, stunBase: 150 })
-    const s = { hp: 18000, atk: 2900, critRate: 72, critDmg: 160, sheerForce: 0.3 * 2900 + 0.1 * 18000, attrDmg: 30, penRatio: 12, pen: 36 }
+    const s = { hp: 18000, atk: 2900, def: 1900, ap: 310, critRate: 72, critDmg: 160, sheerForce: 0.3 * 2900 + 0.1 * 18000, attrDmg: 30, penRatio: 12, pen: 36 }
     const extra = [{ types: ['basic' as const], dmg: 15 }]
     const ref = evaluate(model, s, extra)
-    const raw = evaluateRaw(model, s.hp, s.atk, s.critRate, s.critDmg, s.sheerForce, s.attrDmg, s.penRatio, s.pen, (ty) => (ty === 'basic' ? 15 : 0))
+    const raw = evaluateRaw(model, s.hp, s.atk, s.critRate, s.critDmg, s.sheerForce, s.attrDmg, s.penRatio, s.pen, (ty) => (ty === 'basic' ? 15 : 0), s.def, s.ap)
     assert.ok(Math.abs(raw - ref) / ref < 1e-12, `${agentId}: ${raw} vs ${ref}`)
   }
 })

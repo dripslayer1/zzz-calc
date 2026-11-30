@@ -17,6 +17,10 @@ export type SkillType =
   | 'assist'
   | 'aftershock'
   | 'other'
+  /** Attribute Anomaly DMG (Assault, Burn, Shock, Shatter, Corruption, Windswept). */
+  | 'anomaly'
+  /** Disorder DMG. */
+  | 'disorder'
 
 /** Skill level groups as shown in game (M3 / M5 add +2 to all of them). */
 export type SkillGroup = 'basic' | 'dodge' | 'assist' | 'special' | 'chain'
@@ -43,6 +47,22 @@ export type StatKey =
   | 'stunMult'
   /** ATK gained per 1% CRIT Rate (in combat, up to 100%). */
   | 'atkPerCritRate'
+  | 'defPct'
+  | 'defFlat'
+  /** Anomaly Proficiency (flat, in combat). */
+  | 'ap'
+  /** Attribute Anomaly DMG % (its own multiplier zone; not Disorder). */
+  | 'anomalyDmg'
+  /** Disorder DMG % (the same zone, for Disorder hits). */
+  | 'disorderDmg'
+  /** Laceration DMG % (Armorer Sharp DMG crits). */
+  | 'laceration'
+  /** Sharp DMG % (its own multiplier, like Sheer DMG). */
+  | 'sharpDmg'
+  /** Anomaly crits (Jane's Assault, Phoenix's Sear): CRIT Rate %, CRIT DMG %, CRIT Rate % per AP. */
+  | 'anomalyCritRate'
+  | 'anomalyCritDmg'
+  | 'anomalyCritPerAp'
 
 export interface Effect {
   stat: StatKey
@@ -92,6 +112,11 @@ export interface Multiplier {
   base: number
   /** % added per level */
   growth: number
+  /**
+   * Disorder only: the multiplier depends on the seconds since the old anomaly
+   * was applied: base + floor((10 - seconds) * steps) * perStep.
+   */
+  disorder?: { perStep: number; steps: number }
 }
 
 export interface Skill {
@@ -115,6 +140,10 @@ export interface StatScreen {
   penRatio: number
   /** Flat PEN (disc substats). */
   pen?: number
+  /** Anomaly Proficiency (Anomaly / Disorder DMG). */
+  ap?: number
+  /** DEF (Armorer Sharp DMG scales on it). */
+  def?: number
 }
 
 export interface Build {
@@ -130,6 +159,8 @@ export interface RotationRow {
   multName: string
   count: number
   stunned: boolean
+  /** Disorder lines: seconds since the old anomaly was applied (0-10). */
+  seconds?: number
 }
 
 export interface Enemy {

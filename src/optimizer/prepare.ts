@@ -26,7 +26,7 @@ export interface OptimizerOptions {
   twoPiece: string | null
   mains: Partial<Record<number, DiscStat[]>>
   /** Agent base stats (level 60, incl. core passive bonuses); taken from the data when known. */
-  base: { hp: number; atk: number; def: number; critRate: number; critDmg: number }
+  base: { hp: number; atk: number; def: number; critRate: number; critDmg: number; ap?: number }
   keep: number
 }
 
@@ -41,14 +41,18 @@ export function prepareSearch(state: TeamState, discs: Disc[], opt: OptimizerOpt
   const cfg = state.team[0]!
   const agent = registry.agents[cfg.agentId]
   const engine = cfg.wengineId ? registry.wengines[cfg.wengineId] : undefined
+  // Armorer W-Engines have a base DEF instead of a base ATK.
+  const engineDef = engine?.specialty === 'Armorer'
   const base: ScreenBase = {
     hp: opt.base.hp,
-    atk: opt.base.atk + (engine?.baseAtk ?? 0),
-    def: opt.base.def,
+    atk: opt.base.atk + (engine && !engineDef ? engine.baseAtk : 0),
+    def: opt.base.def + (engine && engineDef ? engine.baseAtk : 0),
     critRate: opt.base.critRate,
     critDmg: opt.base.critDmg,
+    ap: opt.base.ap ?? agent.base.ap ?? 0,
     element: agent.element,
     sheer: agent.sheer,
+    critDmgToRate: agent.sharp?.critDmgToRate,
   }
   const optDiscs: OptDisc[] = discs.map((d) => ({ id: d.id, set: d.set, slot: d.slot, main: d.main.stat, acc: discAcc(d) }))
 

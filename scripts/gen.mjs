@@ -85,7 +85,7 @@ for (const f of readdirSync(join(rawDir, 'agents')).sort()) {
     specialty: SPECIALTY[d.style] ?? d.style,
     faction: d.faction,
     base: st
-      ? { hp: st.hp, atk: st.atk, def: st.def, critRate: st.critRate, critDmg: st.critDmg }
+      ? { hp: st.hp, atk: st.atk, def: st.def, critRate: st.critRate, critDmg: st.critDmg, ap: st.ano_proficiency ?? 0 }
       : null,
     skills,
   })

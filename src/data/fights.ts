@@ -11,6 +11,7 @@ export interface FightOption {
   name: string
   text: string
   buffs: (main: AgentDef) => Buff[]
+  conditions?: Condition[]
 }
 
 export interface Fight {
@@ -54,7 +55,10 @@ const DA_BUFFS: FightOption[] = [
     id: 'surging-thunder',
     name: 'Surging Thunder',
     text: 'DEF +10%, Sharp DMG +15%. After EX Special, Special or Ultimate: Electric and Wind DMG +20% for 15s.',
+    conditions: [up('da.thunder', 'Surging Thunder: EX / Special / Ultimate in the last 15s', 0.85)],
     buffs: () => [
+      { id: 'da.thunder.def', source: 'Surging Thunder', name: 'DEF +10%', target: 'team', effects: [{ stat: 'defPct', value: 10 }] },
+      { id: 'da.thunder.sharp', source: 'Surging Thunder', name: 'Sharp DMG +15%', target: 'team', effects: [{ stat: 'sharpDmg', value: 15 }] },
       { id: 'da.thunder.elec', source: 'Surging Thunder', name: 'Electric DMG +20% after EX / Special / Ult', target: 'team', onlyElement: 'Electric', condition: 'da.thunder', effects: [{ stat: 'dmg', value: 20 }] },
       { id: 'da.thunder.wind', source: 'Surging Thunder', name: 'Wind DMG +20% after EX / Special / Ult', target: 'team', onlyElement: 'Wind', condition: 'da.thunder', effects: [{ stat: 'dmg', value: 20 }] },
     ],
@@ -63,9 +67,12 @@ const DA_BUFFS: FightOption[] = [
     id: 'spirit-zenith',
     name: 'Spirit Zenith',
     text: 'Anomaly agents ATK +10%, Fire / Wind Anomaly Buildup +10%. Anomaly crits: squad Energy, Anomaly DMG +20%.',
+    conditions: [up('da.zenith.crit', 'Spirit Zenith: an Anomaly crit happened recently (needs Jane or Phoenix)', 0)],
     buffs: (main) =>
       forSpecialty(main, 'Anomaly', [
         { id: 'da.zenith.atk', source: 'Spirit Zenith', name: 'Anomaly agent ATK +10%', target: 'team', effects: [{ stat: 'atkPct', value: 10 }] },
+        { id: 'da.zenith.anomaly', source: 'Spirit Zenith', name: 'Anomaly DMG +20% after an Anomaly crit', target: 'team', skillTypes: ['anomaly'], condition: 'da.zenith.crit',
+          effects: [{ stat: 'anomalyDmg', value: 20 }] },
       ]),
   },
 ]
@@ -82,12 +89,16 @@ export const FIGHTS: Fight[] = [
     until: DA_UNTIL,
     weak: ['Wind', 'Ice'],
     resist: ['Physical'],
-    conditions: [stk('fight.overheat', 'Overheat stacks on the boss (Chain Parry / Defensive Assists)', 3, 2)],
+    conditions: [
+      stk('fight.overheat', 'Overheat stacks on the boss (Chain Parry / Defensive Assists)', 3, 2),
+      up('fight.infernal', 'Boss in its Infernal state (takes 30% less Anomaly DMG)', 0.5),
+    ],
     buffs: () => [
       { id: 'fight.overheat', source: 'Overheat', name: 'Squad CRIT DMG +25% per stack', target: 'team', condition: 'fight.overheat', effects: [{ stat: 'critDmg', value: 25 }] },
+      { id: 'fight.infernal', source: 'Infernal state', name: 'Attribute Anomaly DMG taken -30%', target: 'team', skillTypes: ['anomaly'], condition: 'fight.infernal', effects: [{ stat: 'vuln', value: -30 }] },
     ],
     options: DA_BUFFS,
-    notes: ['In its Infernal state it takes 30% less Attribute Anomaly DMG (Anomaly DMG is not modelled).'],
+    notes: [],
   },
   {
     id: 'da-kusarikku',
@@ -97,9 +108,11 @@ export const FIGHTS: Fight[] = [
     until: DA_UNTIL,
     weak: ['Fire', 'Electric'],
     resist: ['Ice'],
-    buffs: () => [],
+    buffs: () => [
+      { id: 'fight.kusarikku.anomaly', source: 'Kusarikku', name: 'Attribute Anomaly DMG taken -40%', target: 'team', skillTypes: ['anomaly'], effects: [{ stat: 'vuln', value: -40 }] },
+    ],
     options: DA_BUFFS,
-    notes: ['Takes 40% less Attribute Anomaly DMG; Exposed raises Laceration DMG taken (neither is modelled).'],
+    notes: ['Exposed raises Laceration DMG taken (amount not known, not modelled).'],
   },
   {
     id: 'da-scorched-horizon',
@@ -127,9 +140,12 @@ export const FIGHTS: Fight[] = [
     conditions: [up('fight.dissonant', 'Boss in the Dissonant state (10s after 10 Dissonance)', 0.4)],
     buffs: () => [
       { id: 'fight.dissonant', source: 'Dissonant state', name: 'CRIT DMG +120% against the boss', target: 'team', condition: 'fight.dissonant', effects: [{ stat: 'critDmg', value: 120 }] },
+      { id: 'fight.dissonant.anomaly', source: 'Dissonant state', name: 'Anomaly DMG taken +20%', target: 'team', skillTypes: ['anomaly'], condition: 'fight.dissonant', effects: [{ stat: 'vuln', value: 20 }] },
+      { id: 'fight.dissonant.sharp', source: 'Dissonant state', name: 'Sharp DMG +65%, Laceration DMG +25%', target: 'team', condition: 'fight.dissonant',
+        effects: [{ stat: 'sharpDmg', value: 65 }, { stat: 'laceration', value: 25 }] },
     ],
     options: DA_BUFFS,
-    notes: ['Dissonant also raises Anomaly (+20%), Sharp (+65%) and Laceration (+25%) DMG taken (not modelled).'],
+    notes: [],
   },
   {
     id: 'shiyu-f5-room1',
@@ -175,15 +191,13 @@ export const FIGHTS: Fight[] = [
     buffs: () => [
       { id: 'shiyu.r3.atk', source: 'Room 3 effect', name: 'ATK +15% in Ether Veil', target: 'team', condition: COND.etherVeil.id, effects: [{ stat: 'atkPct', value: 15 }] },
       { id: 'shiyu.r3.res', source: 'Room 3 effect', name: 'Ignore 20% Ether RES in Ether Veil', target: 'team', onlyElement: 'Ether', condition: COND.etherVeil.id, effects: [{ stat: 'resIgnore', value: 20 }] },
+      { id: 'shiyu.r3.ap', source: 'Room 3 effect', name: 'Anomaly Proficiency +30', target: 'team', effects: [{ stat: 'ap', value: 30 }] },
     ],
-    notes: ['Also: Vicious Striker, Greedy Ranger, Ruthless Fiend. Anomaly Proficiency +30 is not modelled. Weaknesses are the recommended attributes.'],
+    notes: ['Also: Vicious Striker, Greedy Ranger, Ruthless Fiend. Weaknesses are the recommended attributes.'],
   },
 ]
 
 export const FIGHT_BY_ID = Object.fromEntries(FIGHTS.map((f) => [f.id, f]))
-
-/** Condition used by the Surging Thunder choice. */
-const THUNDER_COND = up('da.thunder', 'Surging Thunder: EX / Special / Ultimate in the last 15s', 0.85)
 
 /** Buffs and conditions for the chosen fight (and Deadly Assault buff choice) for this main DPS. */
 export function fightBundle(fightId: string | null | undefined, optionId: string | null | undefined, main: AgentDef) {
@@ -191,7 +205,7 @@ export function fightBundle(fightId: string | null | undefined, optionId: string
   if (!f) return null
   const opt = f.options?.find((o) => o.id === optionId)
   const buffs = [...f.buffs(main), ...(opt ? opt.buffs(main) : [])]
-  const conditions = [...(f.conditions ?? []), ...(opt?.id === 'surging-thunder' ? [THUNDER_COND] : [])]
+  const conditions = [...(f.conditions ?? []), ...(opt?.conditions ?? [])]
   return { fight: f, option: opt, bundle: { buffs, conditions, notes: f.notes } }
 }
 
