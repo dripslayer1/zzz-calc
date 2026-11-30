@@ -656,7 +656,7 @@ function ResultsPanel({
   isRupture: boolean
 }) {
   if (!ranked.length) return <section className="panel results">Add a build to compare.</section>
-  if (ranked.every((r) => r.total <= 0))
+  if (ranked.every((r) => !r.build.stats.hp && !r.build.stats.atk))
     return (
       <section className="panel results empty-state">
         <h2>Result</h2>

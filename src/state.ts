@@ -82,6 +82,13 @@ function load(): AppState {
       return { ...c, wengineId: w && registry.wengines[w] ? w : 'other' }
     }) as AppState['team']
     if (!s.team[0]) return defaultState()
+    // Remove the old example builds (Yidhari numbers from v0.1–v0.6) if they were never edited.
+    const EXAMPLE = [20809, 20044, 20156]
+    const isExample = (b: Build) => b.name.startsWith('Build ') && EXAMPLE.includes(b.stats.hp)
+    if (s.builds.some(isExample)) {
+      s.builds = s.builds.filter((b) => !isExample(b))
+      if (!s.builds.length) s.builds = [emptyBuild('Current build')]
+    }
     return s
   } catch {
     return defaultState()
