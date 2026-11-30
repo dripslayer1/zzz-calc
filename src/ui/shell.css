@@ -1,0 +1,392 @@
+/* App shell (sidebar + content) and finishing polish. Loaded after App.css. */
+
+.shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 14px;
+  background: rgb(9 9 12 / 88%);
+  border-right: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 14px;
+  text-decoration: none;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: Unbounded, Geist, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  box-shadow: 0 8px 24px -10px rgb(212 255 58 / 70%);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-text b {
+  font-family: Unbounded, Geist, sans-serif;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+}
+
+.brand-text small {
+  margin: 0;
+  font-size: 11px;
+  color: var(--mute-2);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.nav a:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.nav a.active {
+  background: rgb(212 255 58 / 9%);
+  color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.nav svg {
+  flex: none;
+  opacity: 0.9;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 0 10px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--mute-2);
+}
+
+.content {
+  min-width: 0;
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: sticky;
+    z-index: 30;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .brand {
+    border: 0;
+    padding: 0;
+  }
+  .brand-text small,
+  .sidebar-foot {
+    display: none;
+  }
+  .nav {
+    flex-direction: row;
+  }
+  .nav a {
+    white-space: nowrap;
+  }
+  .nav a.active {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .content {
+    padding: 18px 14px 40px;
+  }
+}
+
+/* ---- page headers ---- */
+.top {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  font-family: Geist, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+}
+
+h1::before {
+  display: none;
+}
+
+.sub {
+  font-size: 14px;
+  max-width: 760px;
+  color: var(--muted);
+}
+
+/* ---- panels and section titles ---- */
+.panel {
+  background: linear-gradient(180deg, rgb(255 255 255 / 2.5%), transparent 120px), var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 3%) inset;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+h2::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--accent);
+  flex: none;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--mute-2);
+}
+
+/* ---- team cards ---- */
+.agent {
+  background: var(--panel-2);
+  padding: 14px;
+}
+
+.agent.main {
+  border-color: rgb(212 255 58 / 35%);
+  background: linear-gradient(180deg, rgb(212 255 58 / 4%), transparent 160px), var(--panel-2);
+}
+
+.agent-tile {
+  padding: 10px 12px;
+  background: var(--panel);
+}
+
+.agent-tile .pic,
+.agent-tile .img-fallback {
+  width: 72px !important;
+  height: 72px !important;
+  box-shadow: 0 0 0 2px var(--line-2);
+}
+
+.agent-tile .tile-text b {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.agent .fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.agent .fields label.wide {
+  grid-column: 1 / -1;
+}
+
+.fields label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute-2);
+}
+
+.tag {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--panel);
+  border-color: var(--line-2);
+}
+
+/* ---- tables ---- */
+.builds th,
+.rotation th,
+.disc-table th {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute-2);
+  padding-bottom: 8px;
+}
+
+.builds td input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.builds tbody tr:hover td,
+.rotation tbody tr:hover td,
+.disc-table tbody tr:hover td {
+  background: rgb(255 255 255 / 2%);
+}
+
+.builds td.label small {
+  font-size: 11px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---- results ---- */
+.results {
+  border-color: rgb(212 255 58 / 28%);
+}
+
+.verdict {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.ranking li.win,
+.opt-results li.win {
+  border-color: rgb(212 255 58 / 55%);
+  background: linear-gradient(180deg, rgb(212 255 58 / 6%), transparent 90px), var(--panel-2);
+  box-shadow: 0 12px 40px -20px rgb(212 255 58 / 45%);
+}
+
+.bar {
+  height: 5px;
+  background: var(--overlay);
+}
+
+.empty-state .verdict {
+  color: var(--muted);
+}
+
+/* ---- buffs list ---- */
+.buffs li {
+  border-left-width: 2px;
+  border-radius: 0 10px 10px 0;
+}
+
+/* ---- buttons: slightly smaller, calmer ---- */
+button {
+  font-size: 13px;
+  padding: 7px 14px;
+}
+
+button.x {
+  padding: 2px 8px;
+}
+
+/* Team row sits above the two columns on the comparer page. */
+.content > .panel + .layout,
+.content .panel:has(> .team) {
+  margin-bottom: 16px;
+}
+
+.team {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.fields label small,
+.fields label details,
+.fields label .warn {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 12px;
+}
+
+a {
+  color: var(--lilac);
+  text-underline-offset: 3px;
+}
+
+.who-faces {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.who-faces .pic,
+.who-faces .img-fallback {
+  box-shadow: 0 0 0 2px var(--line-2);
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 340px));
+  gap: 12px;
+  max-width: none;
+}
+
+.rules label.wide {
+  grid-column: auto;
+}
+
+.main-row .stat-label {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.inventory .top,
+.optimizer .top,
+.teams-page .top {
+  margin-bottom: 6px;
+}

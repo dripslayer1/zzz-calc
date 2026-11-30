@@ -45,7 +45,7 @@ export const emptyBuild = (name: string): Build => ({
   stats: { hp: 0, atk: 0, critRate: 0, critDmg: 0, sheerForce: 0, attrDmg: 0, penRatio: 0 },
 })
 
-// Starts with the team and builds from the Discord question.
+// First visit: a common team and one empty build to fill in from the stat screen.
 export function defaultState(): AppState {
   return {
     version: 1,
@@ -59,11 +59,7 @@ export function defaultState(): AppState {
       agentConfig('lycaon', { mindscape: 4, wengineId: 'other', disc4: 'shockstar-disco' }),
       agentConfig('lucia', { wengineId: 'dreamlit-hearth', disc4: 'moonlight-lullaby' }),
     ],
-    builds: [
-      { id: newId('build'), name: 'Build 1', stats: { hp: 20809, atk: 1887, critRate: 60.2, critDmg: 176.4, sheerForce: 2646, attrDmg: 0, penRatio: 0 } },
-      { id: newId('build'), name: 'Build 2', stats: { hp: 20044, atk: 1887, critRate: 62.6, critDmg: 181.2, sheerForce: 2570, attrDmg: 0, penRatio: 0 } },
-      { id: newId('build'), name: 'Build 3', stats: { hp: 20156, atk: 1837, critRate: 57.8, critDmg: 195.6, sheerForce: 2566, attrDmg: 0, penRatio: 0 } },
-    ],
+    builds: [emptyBuild('Current build')],
     rotation: defaultRotation('yidhari'),
     condValues: {},
     enemy: { res: 0, def: 953, stunBase: 150 },

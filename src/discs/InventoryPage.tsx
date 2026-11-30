@@ -191,6 +191,14 @@ export default function InventoryPage() {
 
   return (
     <div className="inventory">
+      <header className="top">
+        <div>
+          <h1>Disc Inventory</h1>
+          <p className="sub">
+            Scan your Drive Discs from a screen recording or screenshots, check them, and keep them here for the Optimizer.
+          </p>
+        </div>
+      </header>
       <section className="panel">
         <div className="panel-head">
           <h2>Scan discs</h2>

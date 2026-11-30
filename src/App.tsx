@@ -20,13 +20,13 @@ import type { Build, Condition, Enemy, RotationRow, StatScreen } from './engine/
 import {
   agentConfig,
   defaultRotation,
-  defaultState,
   emptyBuild,
   newId,
   usePersistentState,
   type AppState,
 } from './state.ts'
 import './App.css'
+import './ui/shell.css'
 
 const fmt = (n: number, d = 0) =>
   n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -57,25 +57,18 @@ function ComparerPage() {
     <>
       <header className="top">
         <div>
-          <h1>ZZZ Build Comparer</h1>
+          <h1>Build Comparer</h1>
           <p className="sub">
             Enter your stat screens, pick the team, and see which build does the most damage once
             every team buff, W-Engine and disc set effect is counted.
           </p>
         </div>
-        <button
-          className="ghost"
-          onClick={() => {
-            if (confirm('Reset everything to the example team and builds?')) setState(defaultState())
-          }}
-        >
-          Reset to example
-        </button>
       </header>
+
+      <TeamSection state={state} update={update} />
 
       <div className="layout">
         <main className="col">
-          <TeamSection state={state} update={update} />
           <BuildsSection state={state} update={update} isRupture={!!main.sheer} element={main.element} />
           <RotationSection state={state} update={update} />
           <ConditionsSection
@@ -102,11 +95,44 @@ function ComparerPage() {
 }
 
 const PAGES = [
-  { hash: '#compare', label: 'Build Comparer' },
-  { hash: '#discs', label: 'Disc Inventory' },
-  { hash: '#optimize', label: 'Optimizer' },
-  { hash: '#teams', label: 'Teams' },
+  { hash: '#compare', label: 'Build Comparer', icon: 'bars' },
+  { hash: '#optimize', label: 'Optimizer', icon: 'spark' },
+  { hash: '#discs', label: 'Disc Inventory', icon: 'disc' },
+  { hash: '#teams', label: 'Teams', icon: 'users' },
 ] as const
+
+function NavIcon({ name }: { name: (typeof PAGES)[number]['icon'] }) {
+  const p = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  if (name === 'bars')
+    return (
+      <svg {...p}>
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+      </svg>
+    )
+  if (name === 'spark')
+    return (
+      <svg {...p}>
+        <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z" />
+        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+      </svg>
+    )
+  if (name === 'disc')
+    return (
+      <svg {...p}>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M12 3a9 9 0 0 1 9 9" />
+      </svg>
+    )
+  return (
+    <svg {...p}>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5" />
+      <circle cx="17" cy="9" r="2.6" />
+      <path d="M16.5 14.6c2.4.3 4 2.1 4.5 5.4" />
+    </svg>
+  )
+}
 
 export default function App() {
   const [hash, setHash] = useState(() => location.hash || '#compare')
@@ -116,15 +142,32 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   return (
-    <div className="app">
-      <nav className="tabs">
-        {PAGES.map((p) => (
-          <a key={p.hash} href={p.hash} className={hash === p.hash ? 'active' : ''}>
-            {p.label}
-          </a>
-        ))}
-      </nav>
-      {hash === '#discs' ? <InventoryPage /> : hash === '#optimize' ? <OptimizerPage /> : hash === '#teams' ? <TeamsPage /> : <ComparerPage />}
+    <div className="shell">
+      <aside className="sidebar">
+        <a className="brand" href="#compare">
+          <span className="brand-mark">Z</span>
+          <span className="brand-text">
+            <b>ZZZ Calc</b>
+            <small>Build &amp; disc tools</small>
+          </span>
+        </a>
+        <nav className="nav">
+          {PAGES.map((p) => (
+            <a key={p.hash} href={p.hash} className={hash === p.hash ? 'active' : ''}>
+              <NavIcon name={p.icon} />
+              <span>{p.label}</span>
+            </a>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          Kit data from Prydwen
+          <br />
+          Saved in this browser
+        </div>
+      </aside>
+      <main className="content">
+        {hash === '#discs' ? <InventoryPage /> : hash === '#optimize' ? <OptimizerPage /> : hash === '#teams' ? <TeamsPage /> : <ComparerPage />}
+      </main>
     </div>
   )
 }
@@ -612,7 +655,18 @@ function ResultsPanel({
   robust: ReturnType<typeof robustness> | null
   isRupture: boolean
 }) {
-  if (!ranked.length) return <section className="panel">Add a build to compare.</section>
+  if (!ranked.length) return <section className="panel results">Add a build to compare.</section>
+  if (ranked.every((r) => r.total <= 0))
+    return (
+      <section className="panel results empty-state">
+        <h2>Result</h2>
+        <p className="verdict">Enter a build to see its damage</p>
+        <p className="hint">
+          Copy HP, ATK, CRIT Rate, CRIT DMG (and Sheer Force for Rupture agents) from the agent's stat screen into the Builds
+          table. Add more builds to compare them, or use the Optimizer to find the best discs.
+        </p>
+      </section>
+    )
   const best = ranked[0]
   const second = ranked[1]
   const gap = second ? (best.total / second.total - 1) * 100 : 0

@@ -5,7 +5,7 @@ import { useDiscs } from '../discs/store.ts'
 import { newId, usePersistentState } from '../state.ts'
 import { prepareSearch, type OptimizerOptions } from './prepare.ts'
 import type { SearchResult } from './search.ts'
-import { SetIcon } from '../ui/Pickers.tsx'
+import { AgentIcon, EngineIcon, SetIcon } from '../ui/Pickers.tsx'
 import './optimizer.css'
 
 const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -126,6 +126,13 @@ export default function OptimizerPage() {
 
       <section className="panel">
         <h2>Who</h2>
+        <div className="who-faces">
+          <AgentIcon id={agent.id} size={56} />
+          {engine && engine.id !== 'other' && <EngineIcon id={engine.id} size={48} />}
+          {app.team.slice(1).filter(Boolean).map((c, i) => (
+            <AgentIcon key={i} id={c!.agentId} size={40} />
+          ))}
+        </div>
         <p className="who">
           <b>{agent.name}</b> with {engine && engine.id !== 'other' ? `${engine.name} R${cfg.refinement}` : <span className="warn-inline">no W-Engine picked</span>}
           {mates.length ? ` · team: ${mates.join(', ')}` : ''} · {app.rotation.length} rotation lines
