@@ -1,5 +1,8 @@
 # To do (from the owner, 2026-11-29)
 
+Done 2026-11-30 (v0.6): items 1–4 below — anicoop look, pictures + picture pickers, core / skill
+level pickers on every agent, Teams tab. Kept here for reference.
+
 1. **Look better: reuse the anicoop UI.** Take the styling / components from the anicoop project
    (`C:\Users\drips\Downloads\anicoop\anicoop`) so this app matches it.
 2. **Pictures for agents and W-Engines** in the pickers and results, so they are easier to find.

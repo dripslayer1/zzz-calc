@@ -1,12 +1,19 @@
+/* Colours and fonts from anicoop (dark theme): base / surface / raised / overlay,
+   lime "volt" accent, lilac for focus and selected chips. */
 :root {
-  --bg: #0e0f11;
-  --panel: #17191c;
-  --panel-2: #1f2226;
-  --line: #2b2f35;
-  --text: #e9ebee;
-  --muted: #8d939c;
-  --accent: #d8f34a;
-  --accent-ink: #15170a;
+  --bg: rgb(5 5 7);
+  --panel: rgb(14 14 18);
+  --panel-2: rgb(22 22 28);
+  --overlay: rgb(31 31 39);
+  --line: rgb(35 35 44);
+  --line-2: rgb(58 58 70);
+  --text: rgb(245 245 247);
+  --muted: rgb(161 161 173);
+  --mute-2: rgb(94 94 107);
+  --lilac: rgb(180 144 245);
+  --accent: rgb(212 255 58);
+  --accent-ink: rgb(10 10 12);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --warn: #ffb347;
   --ice: #7fd8ff;
   --fire: #ff8a5c;
@@ -14,7 +21,7 @@
   --ether: #f07aff;
   --physical: #f5d06b;
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 15px;
   line-height: 1.45;
   color: var(--text);
@@ -575,4 +582,202 @@ details.passive {
 
 details.passive summary {
   cursor: pointer;
+}
+
+/* ================================================================
+   anicoop look (overrides the rules above)
+   ================================================================ */
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgb(255 255 255 / 7%) 1px, transparent 1.2px);
+  background-size: 40px 40px;
+  background-position: 20px 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(42 42 51) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-family: Unbounded, Geist, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.045em;
+  color: var(--text);
+}
+
+h1::before {
+  border-radius: 3px;
+}
+
+h2 {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.panel {
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.agent,
+.ranking li,
+.scan,
+.opt-results li,
+.team-row {
+  border-radius: 16px;
+}
+
+button {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+button:not(.ghost, .x, .chip, .tile, .pick-card):hover {
+  filter: none;
+  box-shadow:
+    0 0 0 4px rgb(212 255 58 / 18%),
+    0 10px 30px -8px rgb(212 255 58 / 50%);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button.ghost {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+}
+
+button.ghost:hover {
+  background: var(--overlay);
+}
+
+input,
+select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 10px;
+  transition: border-color 0.15s;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--lilac);
+}
+
+.fields label,
+.label,
+.slot,
+th,
+.stat-label,
+.builds td.label {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.06em;
+}
+
+.slot {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.chip.on {
+  background: rgb(180 144 245 / 12%);
+  color: var(--lilac);
+  border-color: rgb(180 144 245 / 60%);
+}
+
+.tile:hover,
+.pick-card:hover {
+  border-color: var(--lilac);
+}
+
+.tabs {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  gap: 6px;
+  padding: 10px 0;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  background: rgb(5 5 7 / 72%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.tabs a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 7px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.tabs a:hover {
+  color: var(--text);
+  border-color: var(--line-2);
+}
+
+.tabs a.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.side {
+  top: 72px;
+  max-height: calc(100vh - 88px);
+}
+
+.verdict {
+  font-family: Geist, system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.rank-stats,
+.num,
+.cond-val {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+.fields label input,
+.fields label select,
+.fields label .tile,
+.fields label small,
+.fields label details,
+.builds td input,
+.tile,
+.pick-card {
+  font-family: Geist, system-ui, sans-serif;
+  letter-spacing: normal;
 }

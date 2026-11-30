@@ -209,26 +209,6 @@ button:disabled {
   cursor: default;
 }
 
-.tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.tabs a {
-  padding: 8px 14px;
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 600;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-
-.tabs a.active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
 
 .how {
   display: grid;

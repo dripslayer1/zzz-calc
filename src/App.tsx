@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import InventoryPage from './discs/InventoryPage.tsx'
+import TeamsPage from './teams/TeamsPage.tsx'
+import { AgentPicker, EnginePicker } from './ui/Pickers.tsx'
 import OptimizerPage from './optimizer/OptimizerPage.tsx'
 import { allAgents, allEngines, mainAgents, registry } from './data/index.ts'
 import {
@@ -102,6 +104,7 @@ const PAGES = [
   { hash: '#compare', label: 'Build Comparer' },
   { hash: '#discs', label: 'Disc Inventory' },
   { hash: '#optimize', label: 'Optimizer' },
+  { hash: '#teams', label: 'Teams' },
 ] as const
 
 export default function App() {
@@ -120,19 +123,13 @@ export default function App() {
           </a>
         ))}
       </nav>
-      {hash === '#discs' ? <InventoryPage /> : hash === '#optimize' ? <OptimizerPage /> : <ComparerPage />}
+      {hash === '#discs' ? <InventoryPage /> : hash === '#optimize' ? <OptimizerPage /> : hash === '#teams' ? <TeamsPage /> : <ComparerPage />}
     </div>
   )
 }
 
 type Updater = (fn: (s: AppState) => AppState) => void
 
-/** Group items by a key, putting `first` (if given) at the top. */
-function groupBy<T>(items: T[], key: (x: T) => string, first?: string): [string, T[]][] {
-  const m = new Map<string, T[]>()
-  for (const x of items) m.set(key(x), [...(m.get(key(x)) ?? []), x])
-  return [...m.entries()].sort(([a], [b]) => (a === first ? -1 : b === first ? 1 : a.localeCompare(b)))
-}
 
 /* ---------------- Team ---------------- */
 
@@ -180,10 +177,7 @@ function AgentCard({
   const options = (isMain ? mainAgents : allAgents).filter((a) => !taken.includes(a.id) || a.id === cfg?.agentId)
   const agent = cfg ? registry.agents[cfg.agentId] : null
   const set = (patch: Partial<AgentConfig>) => cfg && onChange({ ...cfg, ...patch })
-  // Main DPS: W-Engines of their specialty first; teammates: everything, grouped.
   const engines = allEngines.filter((w) => w.id !== 'other')
-  const engineGroups = groupBy(engines, (w) => w.specialty, agent?.specialty)
-  const agentGroups = groupBy(options, (a) => a.specialty)
   const discs = Object.values(registry.discs)
   const engine = cfg?.wengineId ? registry.wengines[cfg.wengineId] : undefined
 
@@ -197,22 +191,13 @@ function AgentCard({
           </span>
         )}
       </div>
-      <select
-        className="agent-pick"
-        value={cfg?.agentId ?? ''}
-        onChange={(e) => onChange(e.target.value ? agentConfig(e.target.value) : null)}
-      >
-        {!isMain && <option value="">— none —</option>}
-        {agentGroups.map(([group, list]) => (
-          <optgroup key={group} label={group}>
-            {list.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
+      <AgentPicker
+        value={cfg?.agentId ?? null}
+        options={options}
+        allowNone={!isMain}
+        label={isMain ? 'the main DPS' : `teammate ${slot}`}
+        onChange={(id) => onChange(id ? agentConfig(id) : null)}
+      />
       {isMain && agent?.mainNote && <p className="warn small">{agent.mainNote}</p>}
       {cfg && agent && (
         <div className="fields">
@@ -226,48 +211,38 @@ function AgentCard({
               ))}
             </select>
           </label>
-          {isMain && (
-            <>
-              <label>
-                Core skill
-                <select value={cfg.coreLevel} onChange={(e) => set({ coreLevel: +e.target.value })}>
-                  {['—', 'A', 'B', 'C', 'D', 'E', 'F'].map((l, idx) => (
-                    <option key={l} value={idx + 1}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Skill levels
-                <input
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={cfg.skillLevels.basic}
-                  onChange={(e) => {
-                    const v = Math.min(12, Math.max(1, +e.target.value || 1))
-                    set({ skillLevels: { basic: v, dodge: v, assist: v, special: v, chain: v } })
-                  }}
-                />
-              </label>
-            </>
-          )}
-          <label className="wide">
-            W-Engine
-            <select value={cfg.wengineId ?? 'other'} onChange={(e) => set({ wengineId: e.target.value })}>
-              <option value="other">— none / no buffs —</option>
-              {engineGroups.map(([group, list]) => (
-                <optgroup key={group} label={group}>
-                  {list.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name} ({w.rarity}){agent.signatureWengine === w.id ? ' · signature' : ''}
-                      {w.coded === false ? ' · passive not counted' : ''}
-                    </option>
-                  ))}
-                </optgroup>
+          <label title="Core skill level (F = max). Many teammate buffs grow with it.">
+            Core skill
+            <select value={cfg.coreLevel} onChange={(e) => set({ coreLevel: +e.target.value })}>
+              {['—', 'A', 'B', 'C', 'D', 'E', 'F'].map((l, idx) => (
+                <option key={l} value={idx + 1}>
+                  {l}
+                </option>
               ))}
             </select>
+          </label>
+          <label title="Skill level for all skills (before Mindscape 3 / 5 bonuses). Some teammate buffs grow with it.">
+            Skill levels
+            <input
+              type="number"
+              min={1}
+              max={12}
+              value={cfg.skillLevels.basic}
+              onChange={(e) => {
+                const v = Math.min(12, Math.max(1, +e.target.value || 1))
+                set({ skillLevels: { basic: v, dodge: v, assist: v, special: v, chain: v } })
+              }}
+            />
+          </label>
+          <label className="wide">
+            W-Engine
+            <EnginePicker
+              value={cfg.wengineId}
+              options={engines}
+              preferSpecialty={isMain ? agent.specialty : undefined}
+              signature={agent.signatureWengine}
+              onChange={(id) => set({ wengineId: id })}
+            />
             {engine && engine.id !== 'other' && (
               <details className="passive">
                 <summary>{engine.coded === false ? 'Passive (not counted)' : 'Passive'}</summary>
