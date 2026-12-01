@@ -3,6 +3,7 @@ import InventoryPage from './discs/InventoryPage.tsx'
 import TeamsPage from './teams/TeamsPage.tsx'
 import { AgentPicker, EnginePicker, SetPicker } from './ui/Pickers.tsx'
 import { FightSection } from './ui/FightSection.tsx'
+import { CountUp } from './ui/CountUp.tsx'
 import { fightSetup } from './fight.ts'
 import { setId } from './optimizer/sets.ts'
 import OptimizerPage from './optimizer/OptimizerPage.tsx'
@@ -30,6 +31,7 @@ import {
 } from './state.ts'
 import './App.css'
 import './ui/shell.css'
+import './ui/lively.css'
 
 const fmt = (n: number, d = 0) =>
   n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -183,7 +185,7 @@ export default function App() {
           Saved in this browser
         </div>
       </aside>
-      <main className="content">
+      <main className="content" key={hash}>
         {hash === '#discs' ? <InventoryPage /> : hash === '#optimize' ? <OptimizerPage /> : hash === '#teams' ? <TeamsPage /> : <ComparerPage />}
       </main>
     </div>
@@ -780,7 +782,7 @@ function ResultsPanel({
               </div>
               <div className="rank-stats">
                 <span>
-                  {fmt(r.total)} <em>dmg / cycle</em>
+                  <CountUp value={r.total} format={(n) => fmt(n)} /> <em>dmg / cycle</em>
                 </span>
                 {isRupture ? (
                   <span>

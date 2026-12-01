@@ -1,5 +1,5 @@
 /* Colours and fonts from anicoop (dark theme): base / surface / raised / overlay,
-   lime "volt" accent, lilac for focus and selected chips. */
+   red accent (set once in --accent-rgb), lilac for focus and selected chips. */
 :root {
   --bg: rgb(5 5 7);
   --panel: rgb(14 14 18);
@@ -11,8 +11,13 @@
   --muted: rgb(161 161 173);
   --mute-2: rgb(94 94 107);
   --lilac: rgb(180 144 245);
-  --accent: rgb(212 255 58);
-  --accent-ink: rgb(10 10 12);
+  --accent-rgb: 255 59 79;
+  --accent: rgb(var(--accent-rgb));
+  /* Deeper red for gradients and the second glow colour. */
+  --accent-2: rgb(196 18 48);
+  --accent-ink: rgb(255 255 255);
+  /* "Good" (weakness, best result) is no longer the accent colour, so it keeps its meaning. */
+  --good: rgb(94 230 160);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --warn: #ffb347;
   --ice: #7fd8ff;
@@ -658,8 +663,8 @@ button {
 button:not(.ghost, .x, .chip, .tile, .pick-card):hover {
   filter: none;
   box-shadow:
-    0 0 0 4px rgb(212 255 58 / 18%),
-    0 10px 30px -8px rgb(212 255 58 / 50%);
+    0 0 0 4px rgb(var(--accent-rgb) / 18%),
+    0 10px 30px -8px rgb(var(--accent-rgb) / 50%);
 }
 
 button:active {

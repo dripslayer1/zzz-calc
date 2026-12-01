@@ -41,7 +41,7 @@
   font-family: Unbounded, Geist, sans-serif;
   font-weight: 700;
   font-size: 18px;
-  box-shadow: 0 8px 24px -10px rgb(212 255 58 / 70%);
+  box-shadow: 0 8px 24px -10px rgb(var(--accent-rgb) / 70%);
 }
 
 .brand-text {
@@ -89,7 +89,7 @@
 }
 
 .nav a.active {
-  background: rgb(212 255 58 / 9%);
+  background: rgb(var(--accent-rgb) / 9%);
   color: var(--accent);
   box-shadow: inset 2px 0 0 var(--accent);
 }
@@ -215,8 +215,8 @@ h2::before {
 }
 
 .agent.main {
-  border-color: rgb(212 255 58 / 35%);
-  background: linear-gradient(180deg, rgb(212 255 58 / 4%), transparent 160px), var(--panel-2);
+  border-color: rgb(var(--accent-rgb) / 35%);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 4%), transparent 160px), var(--panel-2);
 }
 
 .agent-tile {
@@ -291,7 +291,7 @@ h2::before {
 
 /* ---- results ---- */
 .results {
-  border-color: rgb(212 255 58 / 28%);
+  border-color: rgb(var(--accent-rgb) / 28%);
 }
 
 .verdict {
@@ -302,9 +302,9 @@ h2::before {
 
 .ranking li.win,
 .opt-results li.win {
-  border-color: rgb(212 255 58 / 55%);
-  background: linear-gradient(180deg, rgb(212 255 58 / 6%), transparent 90px), var(--panel-2);
-  box-shadow: 0 12px 40px -20px rgb(212 255 58 / 45%);
+  border-color: rgb(var(--accent-rgb) / 55%);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 6%), transparent 90px), var(--panel-2);
+  box-shadow: 0 12px 40px -20px rgb(var(--accent-rgb) / 45%);
 }
 
 .bar {
