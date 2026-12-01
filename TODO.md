@@ -4,7 +4,7 @@ Done 2026-11-30 (v0.6): items 1–4 below — anicoop look, pictures + picture p
 level pickers on every agent, Teams tab. Kept here for reference.
 
 1. **Look better: reuse the anicoop UI.** Take the styling / components from the anicoop project
-   (`C:\Users\drips\Downloads\anicoop\anicoop`) so this app matches it.
+   (https://github.com/dripslayer1/anicoop) so this app matches it.
 2. **Pictures for agents and W-Engines** in the pickers and results, so they are easier to find.
    The image URLs are already in the Prydwen data (`fullImage` / `thumbnailUrl` per agent, `image`
    per W-Engine in `raw-data/`); add them to `npm run gen` output. Decide: link to Prydwen's CDN

@@ -1,5 +1,8 @@
 # ZZZ Build Comparer
 
+**Live:** https://dripslayer1.github.io/zzz-calc/ — updates by itself on every push to `main`
+(`.github/workflows/pages.yml` builds and publishes it to GitHub Pages).
+
 A damage calculator for Zenless Zone Zero. Enter the stat screens of a few builds, pick the
 team, and it ranks the builds after counting every team buff, W-Engine passive and 4-piece disc
 set effect over a rotation.
