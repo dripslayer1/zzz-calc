@@ -75,6 +75,8 @@
 
 .fight-card.custom {
   margin-top: 20px;
+  /* Full row height minus the gap above it, so it stays inside the panel. */
+  height: calc(100% - 20px);
 }
 
 .fight-mode {
