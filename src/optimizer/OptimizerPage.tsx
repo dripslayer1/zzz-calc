@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { NumberInput } from '../ui/NumberInput.tsx'
 import { registry } from '../data/index.ts'
 import { DISC_SETS, SLOT_MAINS, STAT_LABEL, formatStat, type Disc, type DiscStat } from '../discs/model.ts'
 import { useDiscs } from '../discs/store.ts'
@@ -154,11 +155,9 @@ export default function OptimizerPage() {
             {(['hp', 'atk', 'def', 'critRate', 'critDmg', 'ap'] as const).map((k) => (
               <label key={k}>
                 {{ hp: 'HP', atk: 'ATK', def: 'DEF', critRate: 'CRIT Rate %', critDmg: 'CRIT DMG %', ap: 'Anomaly Proficiency' }[k]}
-                <input
-                  type="number"
-                  step="any"
+                <NumberInput
                   value={base[k] ?? agent.base.ap ?? 0}
-                  onChange={(e) => setSaved((s) => ({ ...s, base: { ...s.base, [agent.id]: { ...base, [k]: +e.target.value } } }))}
+                  onChange={(n) => setSaved((s) => ({ ...s, base: { ...s.base, [agent.id]: { ...base, [k]: n } } }))}
                 />
               </label>
             ))}

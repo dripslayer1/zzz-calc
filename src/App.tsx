@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { NumberInput } from './ui/NumberInput.tsx'
 import InventoryPage from './discs/InventoryPage.tsx'
 import TeamsPage from './teams/TeamsPage.tsx'
 import { AgentPicker, EnginePicker, SetPicker } from './ui/Pickers.tsx'
@@ -287,13 +288,12 @@ function AgentCard({
           </label>
           <label title="Skill level for all skills (before Mindscape 3 / 5 bonuses). Some teammate buffs grow with it.">
             Skill levels
-            <input
-              type="number"
+            <NumberInput
               min={1}
               max={12}
               value={cfg.skillLevels.basic}
-              onChange={(e) => {
-                const v = Math.min(12, Math.max(1, +e.target.value || 1))
+              onChange={(n) => {
+                const v = Math.round(n)
                 set({ skillLevels: { basic: v, dodge: v, assist: v, special: v, chain: v } })
               }}
             />
@@ -338,10 +338,9 @@ function AgentCard({
           {agent.inputs?.map((inp) => (
             <label key={inp.key} className="wide" title={inp.help}>
               {inp.label}
-              <input
-                type="number"
+              <NumberInput
                 value={cfg.extra[inp.key] ?? inp.default}
-                onChange={(e) => set({ extra: { ...cfg.extra, [inp.key]: +e.target.value } })}
+                onChange={(n) => set({ extra: { ...cfg.extra, [inp.key]: n } })}
               />
               {inp.help && <small>{inp.help}</small>}
             </label>
@@ -470,12 +469,7 @@ function BuildsSection({
                 </td>
                 {state.builds.map((b) => (
                   <td key={b.id}>
-                    <input
-                      type="number"
-                      step="any"
-                      value={b.stats[r.key] ?? 0}
-                      onChange={(e) => setStat(b.id, r.key, +e.target.value)}
-                    />
+                    <NumberInput value={b.stats[r.key] ?? 0} onChange={(n) => setStat(b.id, r.key, n)} />
                   </td>
                 ))}
               </tr>
@@ -581,14 +575,13 @@ function RotationSection({ state, update }: { state: AppState; update: Updater }
                     </select>
                     {m?.mult.disorder && (
                       <label className="disorder-sec" title="Seconds between the old anomaly being applied and the Disorder">
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           max={10}
                           step={0.5}
                           className="small"
                           value={r.seconds ?? DEFAULT_DISORDER_SECONDS}
-                          onChange={(e) => setRow(r.id, { seconds: Math.min(10, Math.max(0, +e.target.value)) })}
+                          onChange={(n) => setRow(r.id, { seconds: n })}
                         />
                         s after the old anomaly
                       </label>
@@ -596,13 +589,7 @@ function RotationSection({ state, update }: { state: AppState; update: Updater }
                   </td>
                   <td className="num">{m ? `${fmt(m.value, 1)}%` : '—'}</td>
                   <td>
-                    <input
-                      type="number"
-                      min={0}
-                      className="small"
-                      value={r.count}
-                      onChange={(e) => setRow(r.id, { count: Math.max(0, +e.target.value) })}
-                    />
+                    <NumberInput min={0} className="small" value={r.count} onChange={(n) => setRow(r.id, { count: n })} />
                   </td>
                   <td className="center">
                     <input
@@ -706,18 +693,18 @@ function EnemySection({
       <div className="fields">
         <label>
           RES to your element %
-          <input type="number" value={enemy.res} disabled={resFromFight} onChange={(e) => set({ res: +e.target.value })} />
+          <NumberInput value={enemy.res} disabled={resFromFight} onChange={(n) => set({ res: n })} />
           <small>{resFromFight ? 'Set by the chosen fight' : '0 normal, −20 weak, 20 resistant'}</small>
         </label>
         <label>
           Stun multiplier %
-          <input type="number" value={enemy.stunBase} onChange={(e) => set({ stunBase: +e.target.value })} />
+          <NumberInput value={enemy.stunBase} onChange={(n) => set({ stunBase: n })} />
           <small>Most enemies 150</small>
         </label>
         {!isRupture && (
           <label>
             DEF
-            <input type="number" value={enemy.def} onChange={(e) => set({ def: +e.target.value })} />
+            <NumberInput value={enemy.def} onChange={(n) => set({ def: n })} />
           </label>
         )}
       </div>

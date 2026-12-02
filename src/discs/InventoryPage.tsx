@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { NumberInput } from '../ui/NumberInput.tsx'
 import {
   DISC_SETS,
   IS_PERCENT,
@@ -533,7 +534,7 @@ function StatPicker({ options, value, onChange }: { options: DiscStat[]; value: 
           </option>
         ))}
       </select>
-      <input type="number" step="any" value={value.value} onChange={(e) => onChange({ ...value, value: +e.target.value })} />
+      <NumberInput step={0.1} value={value.value} onChange={(n) => onChange({ ...value, value: n })} />
       <span className="unit">{IS_PERCENT(value.stat) ? '%' : ''}</span>
     </span>
   )
@@ -583,7 +584,7 @@ export function DiscEditor({ value, onChange }: { value: Draft; onChange: (d: Dr
         </label>
         <label>
           Level
-          <input type="number" min={0} max={15} value={value.level} onChange={(e) => set({ level: +e.target.value })} />
+          <NumberInput min={0} max={15} value={value.level} onChange={(n) => set({ level: Math.round(n) })} />
         </label>
       </div>
       <div className="stat-rows">
@@ -605,12 +606,11 @@ export function DiscEditor({ value, onChange }: { value: Draft; onChange: (d: Dr
                   />
                   <label className="rolls" title="Upgrades shown as +N in game">
                     +
-                    <input
-                      type="number"
+                    <NumberInput
                       min={0}
                       max={5}
                       value={(s.rolls ?? 1) - 1}
-                      onChange={(e) => set({ subs: value.subs.map((x, j) => (j === i ? { ...x, rolls: 1 + +e.target.value } : x)) })}
+                      onChange={(n) => set({ subs: value.subs.map((x, j) => (j === i ? { ...x, rolls: 1 + Math.round(n) } : x)) })}
                     />
                   </label>
                   <button className="x" onClick={() => set({ subs: value.subs.filter((_, j) => j !== i) })}>
