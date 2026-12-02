@@ -200,6 +200,8 @@ export const batch4: Record<string, KitSpec> = {
         needs: (c) => squadHas(c, { specialty: ['Anomaly'], sameElement: true }),
         needsNote: 'Additional Ability needs an Anomaly or Ether teammate.', effects: [fx('anomalyDmg', 12)],
         note: 'Also Disorder DMG +12% when the Disorder replaces Corruption (not split out).' },
+      { id: 'vivian.potential', src: 'Potential: Ballad of Stars and Moonlight', name: 'Squad DMG +7% per Featherbloom (max 3)', target: 'team',
+        cond: stk('vivian.potential', 'Vivian Potential stacks (only if you unlocked her Potential)', 3, 0), effects: [fx('dmg', 7)] },
       { id: 'vivian.m1', src: 'M1', name: 'Anomaly / Disorder DMG taken +16% (Prophecy)', target: 'team', ms: 1, skillTypes: ['anomaly', 'disorder'],
         cond: up('vivian.prophecy', "Vivian's Prophecy on the enemy", 0.8), effects: [fx('vuln', 16)] },
     ],

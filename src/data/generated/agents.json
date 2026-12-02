@@ -9069,6 +9069,211 @@
   ]
  },
  {
+  "id": "robin",
+  "name": "Robin",
+  "rarity": "S",
+  "element": "Ether",
+  "specialty": "Defense",
+  "faction": "",
+  "base": null,
+  "skills": [
+   {
+    "id": "gentle-notes",
+    "name": "Basic Attack: Gentle Notes",
+    "group": "basic",
+    "type": "basic",
+    "multipliers": [
+     {
+      "name": "1st-Hit",
+      "base": 37.5,
+      "growth": 3.5
+     },
+     {
+      "name": "2nd-Hit",
+      "base": 44,
+      "growth": 4
+     },
+     {
+      "name": "3rd-Hit",
+      "base": 115.2,
+      "growth": 10.5
+     }
+    ]
+   },
+   {
+    "id": "musical-featherstep",
+    "name": "Dash Attack: Musical Featherstep",
+    "group": "dodge",
+    "type": "dash",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 126.1,
+      "growth": 11.5
+     }
+    ]
+   },
+   {
+    "id": "twinkling-rhythm",
+    "name": "Dodge Counter: Twinkling Rhythm",
+    "group": "dodge",
+    "type": "counter",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 331.2,
+      "growth": 30.2
+     }
+    ]
+   },
+   {
+    "id": "moment-of-starglow",
+    "name": "Entry Skill: Moment of Starglow",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 1484,
+      "growth": 135
+     }
+    ]
+   },
+   {
+    "id": "last-minute-entrance",
+    "name": "Quick Assist: Last-Minute Entrance",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 37.4,
+      "growth": 3.4
+     }
+    ]
+   },
+   {
+    "id": "shining-aid",
+    "name": "Assist Follow-Up: Shining Aid",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 459.3,
+      "growth": 41.8
+     }
+    ]
+   },
+   {
+    "id": "neverending-harmony",
+    "name": "Counter Assist: Neverending Harmony",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 1211.7,
+      "growth": 110.2
+     }
+    ]
+   },
+   {
+    "id": "perfect-rhythm",
+    "name": "Assist Follow-Up: Perfect Rhythm",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 159,
+      "growth": 14.5
+     }
+    ]
+   },
+   {
+    "id": "all-voices-sing-with-me",
+    "name": "Special Attack: All Voices Sing With Me",
+    "group": "special",
+    "type": "special",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 169.2,
+      "growth": 15.4
+     },
+     {
+      "name": "Additional DEF",
+      "base": 47,
+      "growth": 3
+     },
+     {
+      "name": "Maximum Additional DEF",
+      "base": 470,
+      "growth": 30
+     }
+    ]
+   },
+   {
+    "id": "songs-in-harmony",
+    "name": "Special Attack: Songs in Harmony",
+    "group": "special",
+    "type": "special",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 140,
+      "growth": 12.8
+     }
+    ]
+   },
+   {
+    "id": "seismic-chorus",
+    "name": "EX Special Attack: Seismic Chorus",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 518,
+      "growth": 47.1
+     },
+     {
+      "name": "Additional DMG Multiplier",
+      "base": 52,
+      "growth": 8
+     }
+    ]
+   },
+   {
+    "id": "booming-beat",
+    "name": "Chain Attack: Booming Beat",
+    "group": "chain",
+    "type": "chain",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 689.3,
+      "growth": 62.7
+     }
+    ]
+   },
+   {
+    "id": "stellar-concerto",
+    "name": "Ultimate: Stellar Concerto",
+    "group": "chain",
+    "type": "ult",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 2282.1,
+      "growth": 207.5
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "roxy",
   "name": "Roxy",
   "rarity": "S",
@@ -10455,6 +10660,408 @@
   ]
  },
  {
+  "id": "sunbringer",
+  "name": "Sunbringer",
+  "rarity": "S",
+  "element": "Fire",
+  "specialty": "Armorer",
+  "faction": "Unknown Faction",
+  "base": null,
+  "skills": [
+   {
+    "id": "thornbreak",
+    "name": "Basic Attack: Thornbreak",
+    "group": "basic",
+    "type": "basic",
+    "multipliers": [
+     {
+      "name": "1st-Hit",
+      "base": 83.1,
+      "growth": 7.6
+     },
+     {
+      "name": "2nd-Hit",
+      "base": 95,
+      "growth": 8.7
+     },
+     {
+      "name": "3rd-Hit",
+      "base": 170.2,
+      "growth": 15.5
+     },
+     {
+      "name": "4th-Hit",
+      "base": 310.6,
+      "growth": 28.3
+     },
+     {
+      "name": "Maim",
+      "base": 80.5,
+      "growth": 7.4
+     }
+    ]
+   },
+   {
+    "id": "flagbearer",
+    "name": "Basic Attack: Flagbearer",
+    "group": "basic",
+    "type": "basic",
+    "multipliers": [
+     {
+      "name": "1st-Hit",
+      "base": 53.5,
+      "growth": 4.9
+     },
+     {
+      "name": "2nd-Hit",
+      "base": 97,
+      "growth": 8.9
+     },
+     {
+      "name": "3rd-Hit",
+      "base": 124.7,
+      "growth": 11.4
+     },
+     {
+      "name": "4th-Hit",
+      "base": 162.3,
+      "growth": 14.8
+     },
+     {
+      "name": "Maim",
+      "base": 80.5,
+      "growth": 7.4
+     }
+    ]
+   },
+   {
+    "id": "flagbearer-gathering-blades",
+    "name": "Basic Attack: Flagbearer - Gathering Blades",
+    "group": "basic",
+    "type": "basic",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 980.6,
+      "growth": 89.2
+     }
+    ]
+   },
+   {
+    "id": "hurled-light",
+    "name": "Basic Attack: Hurled Light",
+    "group": "basic",
+    "type": "basic",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 82.5,
+      "growth": 7.5
+     }
+    ]
+   },
+   {
+    "id": "void-cleave",
+    "name": "Dash Attack: Void Cleave",
+    "group": "dodge",
+    "type": "dash",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 34.5,
+      "growth": 3.2
+     }
+    ]
+   },
+   {
+    "id": "rising-embers",
+    "name": "Dodge Counter: Rising Embers",
+    "group": "dodge",
+    "type": "counter",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 371.7,
+      "growth": 33.8
+     }
+    ]
+   },
+   {
+    "id": "reality-reversal",
+    "name": "Dash Attack: Reality Reversal",
+    "group": "dodge",
+    "type": "dash",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 36.5,
+      "growth": 3.4
+     }
+    ]
+   },
+   {
+    "id": "expedition-shadowrealm-assault",
+    "name": "Dash Attack: Expedition - Shadowrealm Assault",
+    "group": "dodge",
+    "type": "dash",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 130.3,
+      "growth": 11.9
+     }
+    ]
+   },
+   {
+    "id": "frostflame-edge",
+    "name": "Dodge Counter: Frostflame Edge",
+    "group": "dodge",
+    "type": "counter",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 339.3,
+      "growth": 30.9
+     }
+    ]
+   },
+   {
+    "id": "fearless-aid",
+    "name": "Quick Assist: Fearless Aid",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 98.8,
+      "growth": 9
+     }
+    ]
+   },
+   {
+    "id": "unfaltering-zeal",
+    "name": "Assist Follow-Up: Unfaltering Zeal",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 527.6,
+      "growth": 48
+     }
+    ]
+   },
+   {
+    "id": "blade-s-path",
+    "name": "Quick Assist: Blade's Path",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 86.3,
+      "growth": 7.9
+     }
+    ]
+   },
+   {
+    "id": "unwavering-devotion",
+    "name": "Assist Follow-Up: Unwavering Devotion",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 482,
+      "growth": 43.9
+     }
+    ]
+   },
+   {
+    "id": "bastion-of-hope",
+    "name": "Counter Assist: Bastion of Hope",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 842.1,
+      "growth": 76.6
+     }
+    ]
+   },
+   {
+    "id": "lighthouse-in-the-sky",
+    "name": "Assist Follow-Up: Lighthouse in the Sky",
+    "group": "assist",
+    "type": "assist",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 169,
+      "growth": 15.4
+     }
+    ]
+   },
+   {
+    "id": "nightburn",
+    "name": "Special Attack: Nightburn",
+    "group": "special",
+    "type": "special",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 54.7,
+      "growth": 5
+     }
+    ]
+   },
+   {
+    "id": "nightburn-dawnrise",
+    "name": "EX Special Attack: Nightburn - Dawnrise",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 701.9,
+      "growth": 63.9
+     }
+    ]
+   },
+   {
+    "id": "nightburn-dawnrise-modified",
+    "name": "EX Special Attack: Nightburn - Dawnrise (Modified)",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 762.3,
+      "growth": 69.3
+     }
+    ]
+   },
+   {
+    "id": "nightburn-eternal-darkness-s-demise",
+    "name": "EX Special Attack: Nightburn - Eternal Darkness's Demise",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 961.5,
+      "growth": 87.5
+     }
+    ]
+   },
+   {
+    "id": "kindled-light",
+    "name": "Special Attack: Kindled Light",
+    "group": "special",
+    "type": "special",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 55.6,
+      "growth": 5.1
+     }
+    ]
+   },
+   {
+    "id": "kindled-light-fading-darkness",
+    "name": "EX Special Attack: Kindled Light - Fading Darkness",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 691.1,
+      "growth": 62.9
+     }
+    ]
+   },
+   {
+    "id": "kindled-light-fading-darkness-modified",
+    "name": "EX Special Attack: Kindled Light - Fading Darkness (Modified)",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 711.6,
+      "growth": 64.7
+     }
+    ]
+   },
+   {
+    "id": "kindled-light-torch-of-eternal-day",
+    "name": "EX Special Attack: Kindled Light - Torch of Eternal Day",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 841.5,
+      "growth": 76.5
+     }
+    ]
+   },
+   {
+    "id": "a-dream-for-all",
+    "name": "Chain Attack: \"A Dream for All\"",
+    "group": "chain",
+    "type": "chain",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 895.5,
+      "growth": 81.5
+     }
+    ]
+   },
+   {
+    "id": "face-the-road-ahead-together",
+    "name": "Ultimate: \"Face the Road Ahead, Together\"",
+    "group": "chain",
+    "type": "ult",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 1417.4,
+      "growth": 128.9
+     }
+    ]
+   },
+   {
+    "id": "in-the-name-of-sunbringer",
+    "name": "Chain Attack: \"In the Name of Sunbringer\"",
+    "group": "chain",
+    "type": "chain",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 895.5,
+      "growth": 81.5
+     }
+    ]
+   },
+   {
+    "id": "this-wish-shall-reshape-the-world",
+    "name": "Ultimate: \"This Wish, Shall Reshape the World\"",
+    "group": "chain",
+    "type": "ult",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 1153.7,
+      "growth": 104.9
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "sunna",
   "name": "Sunna",
   "rarity": "S",
@@ -11460,6 +12067,32 @@
       "name": "Hit",
       "base": 373.9,
       "growth": 34
+     }
+    ]
+   },
+   {
+    "id": "fluttering-frock-plunge",
+    "name": "EX Special Attack: Fluttering Frock - Plunge",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 528.4,
+      "growth": 48.1
+     }
+    ]
+   },
+   {
+    "id": "noblewoman-twirl",
+    "name": "EX Special Attack: Noblewoman - Twirl",
+    "group": "special",
+    "type": "ex",
+    "multipliers": [
+     {
+      "name": "Hit",
+      "base": 220,
+      "growth": 20
      }
     ]
    }

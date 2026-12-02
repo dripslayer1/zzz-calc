@@ -1,6 +1,6 @@
 // Current endgame fights: Deadly Assault bosses and Shiyu Defense Critical Node
 // (Frontier 5) rooms, with their buffs and weaknesses.
-// Source: Game8 Deadly Assault + Critical Node guides, read 2026-11-30.
+// Source: Game8 Deadly Assault + Critical Node guides, read 2026-11-30 (re-checked 2026-12-02).
 // Update every reset (Deadly Assault every other Friday, Shiyu on the 1st / 16th).
 import type { AgentDef } from '../engine/defs.ts'
 import type { Buff, Condition, Element, Specialty } from '../engine/types.ts'
@@ -108,11 +108,13 @@ export const FIGHTS: Fight[] = [
     until: DA_UNTIL,
     weak: ['Fire', 'Electric'],
     resist: ['Ice'],
+    conditions: [stk('fight.exposed', 'Exposed stacks on Kusarikku (Defensive Assist vs Rift Assault: 1, Stun: 2)', 4, 2)],
     buffs: () => [
       { id: 'fight.kusarikku.anomaly', source: 'Kusarikku', name: 'Attribute Anomaly DMG taken -40%', target: 'team', skillTypes: ['anomaly'], effects: [{ stat: 'vuln', value: -40 }] },
+      { id: 'fight.exposed', source: 'Exposed', name: 'Laceration DMG taken +10% per stack', target: 'team', condition: 'fight.exposed', effects: [{ stat: 'laceration', value: 10 }] },
     ],
     options: DA_BUFFS,
-    notes: ['Exposed raises Laceration DMG taken (amount not known, not modelled).'],
+    notes: ['Exposed is counted as extra Laceration DMG bonus.'],
   },
   {
     id: 'da-scorched-horizon',
@@ -137,9 +139,13 @@ export const FIGHTS: Fight[] = [
     until: DA_UNTIL,
     weak: ['Wind', 'Fire'],
     resist: [],
-    conditions: [up('fight.dissonant', 'Boss in the Dissonant state (10s after 10 Dissonance)', 0.4)],
+    conditions: [
+      up('fight.dissonant', 'Boss in the Dissonant state (10s after 10 Dissonance)', 0.4),
+      up('fight.girta.ap', 'Squad inflicted an Attribute Anomaly in the last 10s', 0.8),
+    ],
     buffs: () => [
       { id: 'fight.dissonant', source: 'Dissonant state', name: 'CRIT DMG +120% against the boss', target: 'team', condition: 'fight.dissonant', effects: [{ stat: 'critDmg', value: 120 }] },
+      { id: 'fight.girta.ap', source: 'Integrated Girtablullu', name: 'Squad Anomaly Proficiency +20 (after inflicting an Anomaly)', target: 'team', condition: 'fight.girta.ap', effects: [{ stat: 'ap', value: 20 }] },
       { id: 'fight.dissonant.anomaly', source: 'Dissonant state', name: 'Anomaly DMG taken +20%', target: 'team', skillTypes: ['anomaly'], condition: 'fight.dissonant', effects: [{ stat: 'vuln', value: 20 }] },
       { id: 'fight.dissonant.sharp', source: 'Dissonant state', name: 'Sharp DMG +65%, Laceration DMG +25%', target: 'team', condition: 'fight.dissonant',
         effects: [{ stat: 'sharpDmg', value: 65 }, { stat: 'laceration', value: 25 }] },
@@ -173,11 +179,14 @@ export const FIGHTS: Fight[] = [
     until: SHIYU_UNTIL,
     weak: ['Physical', 'Fire'],
     resist: [],
-    buffs: () => [
+    buffs: (main) => [
+      ...forSpecialty(main, 'Armorer', [
+        { id: 'shiyu.r2.armorer', source: 'Room 2 effect', name: 'Armorer DEF +15%, Sharp DMG +15%', target: 'team', effects: [{ stat: 'defPct', value: 15 }, { stat: 'sharpDmg', value: 15 }] },
+      ]),
       { id: 'shiyu.r2.fire', source: 'Room 2 effect', name: 'Ignore 10% Fire RES', target: 'team', onlyElement: 'Fire', effects: [{ stat: 'resIgnore', value: 10 }] },
       { id: 'shiyu.r2.elec', source: 'Room 2 effect', name: 'Ignore 10% Electric RES', target: 'team', onlyElement: 'Electric', effects: [{ stat: 'resIgnore', value: 10 }] },
     ],
-    notes: ['Also: Miasmic Defector. Armorer DEF / Sharp DMG bonus is not modelled. Weaknesses are the recommended attributes.'],
+    notes: ['Also: Miasmic Defector. Weaknesses are the recommended attributes.'],
   },
   {
     id: 'shiyu-f5-room3',

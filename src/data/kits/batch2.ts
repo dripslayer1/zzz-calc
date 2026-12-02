@@ -66,6 +66,10 @@ export const batch2: Record<string, KitSpec> = {
         effects: (v, c) => [fx('dmg', core(c, [20, 23.3, 26.7, 30, 33.3, 36.7, 40]) * v)] },
       { id: 'jufufu.m1', src: 'M1', name: 'Stun DMG Multiplier +35%', target: 'team', ms: 1,
         cond: up('jufufu.m1', 'Ju Fufu Chain Attack hit the stunned enemy', 0.9), effects: [fx('stunMult', 35)] },
+      { id: 'jufufu.aa.stun', src: 'Additional Ability (Dec 2026 update)', name: 'Stun DMG Multiplier +20% (Tiger\'s Roar hits)', target: 'team',
+        needs: (c) => squadHas(c, { specialty: ['Attack', 'Rupture'] }),
+        needsNote: 'Additional Ability needs an Attack or Rupture teammate.',
+        cond: up('jufufu.roar', "Tiger's Roar (30s)", 0.9), effects: [fx('stunMult', 20)] },
     ],
   },
 

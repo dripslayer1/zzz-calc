@@ -90,6 +90,16 @@
   "passive": "Increases Max HP by 8/9.2/10.4/11.6/12.8%. Increases the equipper's ATK by 10/11.5/13/14.5/16% when they are shielded."
  },
  {
+  "id": "candlelit-scheme",
+  "name": "Candlelit Scheme",
+  "rarity": "A",
+  "specialty": "Armorer",
+  "element": null,
+  "baseAtk": 356,
+  "advancedStat": "DEF% 40",
+  "passive": "When using an EX Special Attack, the equipper's CRIT Rate is increased by 8/9.2/10.4/11.6/12.8% for 40s. The equipper deals 15/17.3/19.5/21.8/24% more DMG to enemies whose current HP is below 50% of their Max HP."
+ },
+ {
   "id": "cannon-rotor",
   "name": "Cannon Rotor",
   "rarity": "A",
@@ -194,10 +204,10 @@
   "name": "Dragonfire Mirage",
   "rarity": "S",
   "specialty": "Armorer",
-  "element": null,
-  "baseAtk": 0,
-  "advancedStat": " 0",
-  "passive": ""
+  "element": "Fire",
+  "baseAtk": 446,
+  "advancedStat": "DEF% 48",
+  "passive": "CRIT Rate increases by 20/22/24/26/28%. When the equipper activates an EX Special Attack or enters combat, their Fire DMG increases by 20/23/26/29/32% and their Fire Sharp DMG increases by 10/11.5/13/14.5/16% for 25s. Repeated triggers reset the duration."
  },
  {
   "id": "dreamlit-hearth",
@@ -375,9 +385,9 @@
   "rarity": "S",
   "specialty": "Defense",
   "element": null,
-  "baseAtk": 0,
-  "advancedStat": " 0",
-  "passive": ""
+  "baseAtk": 713,
+  "advancedStat": "HP% 30",
+  "passive": "Shield granted by the equipper is increased by 15/17.3/19.5/21.8/24%. When the equipper grants Shield, the whole squad's Laceration DMG increases by 15/17.3/19.5/21.8/24% for 20s. Repeated triggers extend the duration, up to a maximum of 30s. Only one instance of this effect can exist in the same squad. When the equipper launches an Aftershock, all squad members' DMG increases by 8.5/9.8/11/12.3/13.6% for 20s, stacking up to 2 times. Repeated triggers refresh the duration. Only one instance of this effect can exist in the same squad."
  },
  {
   "id": "joyau-dore",

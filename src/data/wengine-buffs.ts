@@ -292,6 +292,19 @@ const S: Record<string, [string, P[]]> = {
     { n: 'DMG per 1% CRIT Rate above 100%', fx: [['dmg', [0.48, 0.56, 0.64, 0.72, 0.8]]],
       cond: stk('bloodmarrow', 'Bloodmarrow Coffer: CRIT Rate points above 100% (max 50)', 50, 20) },
   ]],
+  'candlelit-scheme': ['Candlelit Scheme', [
+    { n: 'CRIT Rate after EX', fx: [['critRate', [8, 9.2, 10.4, 11.6, 12.8]]], cond: up('candlelit', 'Candlelit Scheme (40s after EX)', 0.95) },
+    { n: 'DMG vs enemies below 50% HP', fx: [['dmg', [15, 17.3, 19.5, 21.8, 24]]], cond: up('candlelit.hp', 'Enemy below 50% HP', 0.5) },
+  ]],
+  'dragonfire-mirage': ['Dragonfire Mirage', [
+    { n: 'CRIT Rate', fx: [['critRate', [20, 22, 24, 26, 28]]] },
+    { n: 'Fire DMG and Fire Sharp DMG after EX / entering combat', fx: [['dmg', [20, 23, 26, 29, 32]], ['sharpDmg', [10, 11.5, 13, 14.5, 16]]], el: 'Fire',
+      cond: up('dragonfire', 'Dragonfire Mirage (25s after EX)', 0.95) },
+  ]],
+  'iridescent-starsong': ['Iridescent Starsong', [
+    { n: 'Squad Laceration DMG (after a shield)', t: 'team', fx: [['laceration', [15, 17.3, 19.5, 21.8, 24]]], cond: up('starsong.lac', 'Iridescent Starsong Laceration (after a shield)', 0.9) },
+    { n: 'Squad DMG per stack (after her Aftershock)', t: 'team', fx: [['dmg', [8.5, 9.8, 11, 12.3, 13.6]]], cond: stk('starsong.stacks', 'Iridescent Starsong stacks', 2) },
+  ]],
   'catty-luck': ['Catty Luck', [
     { n: 'DEF %', fx: [['defPct', [8, 9, 10, 11, 12]]] },
     { n: 'DEF % after EX', fx: [['defPct', [8, 9, 10, 11, 12]]], cond: up('catty', 'Catty Luck (40s after EX)', 0.95) },

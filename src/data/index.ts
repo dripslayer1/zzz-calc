@@ -12,6 +12,7 @@ import { batch1 } from './kits/batch1.ts'
 import { batch2 } from './kits/batch2.ts'
 import { batch3 } from './kits/batch3.ts'
 import { batch4 } from './kits/batch4.ts'
+import { batch5 } from './kits/batch5.ts'
 import { kitFromSpec, type KitSpec } from './kits/spec.ts'
 import { wengineBuffs } from './wengine-buffs.ts'
 import { handWrittenWengines } from './wengines.ts'
@@ -27,7 +28,7 @@ interface GenAgent {
   skills: Skill[]
 }
 
-const kits: Record<string, KitSpec> = { ...batch1, ...batch2, ...batch3, ...batch4 }
+const kits: Record<string, KitSpec> = { ...batch1, ...batch2, ...batch3, ...batch4, ...batch5 }
 
 /** Hand-written agents (full skills, tested) replace the generated entry. */
 const handWritten: Record<string, AgentDef> = { yidhari, lucia, lycaon }
@@ -66,7 +67,11 @@ const MAIN_NOTES: Partial<Record<Specialty, string>> = {
 }
 
 /** Sharp DMG (Armorer). Laceration base and CRIT DMG → CRIT Rate rate from Claret's kit / LYNED. */
-const SHARP: Record<string, AgentDef['sharp']> = { claret: { laceration: 175, critDmgToRate: 0.35 } }
+const SHARP: Record<string, AgentDef['sharp']> = {
+  claret: { laceration: 175, critDmgToRate: 0.35 },
+  // Same base as Claret assumed (not confirmed); her kit states the 0.35 CRIT DMG → CRIT Rate rule.
+  sunbringer: { laceration: 175, critDmgToRate: 0.35 },
+}
 
 /** Starting rotation for an Anomaly main: their direct hits plus 2 anomalies. */
 function withAnomaly(rows: Omit<RotationRow, 'id'>[], skills: Skill[], specialty: Specialty) {
