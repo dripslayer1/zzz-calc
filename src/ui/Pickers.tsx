@@ -1,6 +1,7 @@
 // Picture pickers for agents and W-Engines (images from Prydwen's CDN, with a
 // lettered fallback when an image is missing).
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { registry } from '../data/index.ts'
 import type { AgentDef, WEngineDef } from '../engine/defs.ts'
 import { agentImg, engineImg, setImg } from './images.ts'
@@ -87,7 +88,8 @@ function PickerModal({
       }),
   )
   const toggle = (f: string) => setOn((o) => (o.includes(f) ? o.filter((x) => x !== f) : [...o, f]))
-  return (
+  // Rendered on <body>, so no card / animation around the button can trap or clip it.
+  return createPortal(
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-label={title}>
         <div className="modal-head">
@@ -123,7 +125,8 @@ function PickerModal({
           {!shown.length && <p className="hint">Nothing matches.</p>}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

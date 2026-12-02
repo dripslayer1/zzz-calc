@@ -208,7 +208,14 @@ h2::before {
     0 18px 50px -34px rgb(var(--accent-rgb) / 55%);
 }
 
-/* ---- cards lift ---- */
+/* ---- cards lift ----
+   Team cards (.agent) only glow: a moved card would trap the picker windows
+   opened from it (position: fixed inside a transform). */
+.agent:hover {
+  border-color: rgb(var(--accent-rgb) / 35%);
+  box-shadow: 0 16px 36px -22px rgb(var(--accent-rgb) / 70%);
+}
+
 .agent,
 .fight-card,
 .ranking li,
@@ -221,7 +228,6 @@ h2::before {
     box-shadow 0.3s var(--ease);
 }
 
-.agent:hover,
 .fight-card:hover,
 .ranking li:hover,
 .opt-results li:hover,
